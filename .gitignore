@@ -1,0 +1,9 @@
+.secrets/
+data/raw/
+node_modules/
+*.log
+.env
+.env.*
+.DS_Store
+scrape/recon/chunks/
+scrape/recon/page.html
