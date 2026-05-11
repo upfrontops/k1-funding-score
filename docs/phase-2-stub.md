@@ -24,6 +24,48 @@
 | Brand | K1 Red `#C41E1E` on `#0A0A0A`, Inter font |
 | Reusable scaffold | `/opt/k1-bookcamp/builder-bootcamp/` — Astro 5.x + Tailwind 4.x with Stripe + Resend patterns already wired |
 
+## Findings already surfaced in Phase 1 (use these as seed material for synthesis)
+
+### Existing offer ladder
+| Tier | Offer | Where |
+|---|---|---|
+| Free TOFU | Instagram (mostly reels; ~4,500 avg likes/post; 500-post sample) | @pradajones |
+| Free onboarding | "Skool Walkthrough", "Start Here", "Next Steps" classroom modules | Skool |
+| $49/mo MOFU | K1 Investors Group community subscription | skool.com/pradajones — 341 members |
+| **GAP** | nothing between $49/mo and high-ticket — this is the $27 zone | — |
+| High-ticket BOFU | Mentorship (DWY/DFY) — 12-month engagement, Voxer + Phone + Email + Philadelphia VIP day + private vetted community | mentorship.k1investors.com |
+| Adjacent | "Investor Academy" / "How to Legally Rob the Bank" course (formerly Kajabi, now Skool) | — |
+| Adjacent | Done-For-You Credit Repair service | — |
+| Recurring | "Investors Challenge" 5-day event (August) — "Find, fund & fetch $75K off your first real estate deal" | — |
+| Recurring | "Night Skool" — live Zoom sessions for mentees | Rocketlane platform |
+
+### The framework (locked)
+**The CEO Method™** = a 3-step ladder. Audience reinforces it back: top-2 IG reel by likes explicitly recites it ("Learn: 1. leverage your Credit. 2. Get Business [Funding]..."). His own event copy reframes the same 3 steps as **Find → Fund → Fetch**.
+
+### Audience pain anchor
+Top IG reel (341K likes, 15.9K comments) opens with a 9-to-5 / low-wage trap framing — that's the emotional anchor. The rational follow-up is "use credit to leverage out of the trap". Full verbatim caption text is in `data/processed/instagram/normalized.ndjson` filtered to top-engagement posts.
+
+### Structural gap to fill
+Classroom modules are **explainer content** — concepts, walkthroughs, frameworks. There are almost no executable templates / fillable assets a member can fill in and walk away with a personalized output. The $27 offer should be a templated DO-IT-YOURSELF artifact — that's the differentiation vs. what's already in the $49/mo Skool.
+
+### Three candidate offer concepts (Phase 2 should pressure-test these against the full corpus)
+
+**Concept A — The $75K Find-Fund-Fetch Playbook** *(recommended; carries proven hook forward)*
+- Templated workbook + spreadsheet that walks the buyer through Prada's own 5-day-event promise: find a deal, fund it, fetch the $75K
+- Sections: deal-finding criteria, credit readiness scorecard, business entity decision tree, capital stack calculator, deal evaluation
+- Ad hook writes itself — leverage his existing 5-day-event copy
+- Risk: the 5-day event already exists as a higher-ticket version; need to clearly differentiate this as the "self-paced DIY starter" version
+
+**Concept B — The Funding Readiness Audit™**
+- 60-second diagnostic PDF — buyer self-scores credit profile, business structure, banking footprint, deal-ability; output is a personalized score + 3 specific next steps
+- Strongest as a lead-segmentation tool (low scores → upgrade to credit repair service; high scores → upgrade to mentorship)
+- Risk: feels like a free lead magnet unless visual design + naming carry premium weight
+
+**Concept C — The Credit-to-Capital Blueprint**
+- Step-by-step PDF + business credit application template
+- Directly parallels his viral #2 IG reel copy
+- Risk: overlaps with what Done-For-You Credit Repair sells — could cannibalize
+
 ## Phase 2 milestones
 
 ### M1. Synthesis

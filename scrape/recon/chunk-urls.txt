@@ -1,0 +1,16 @@
+/_next/static/1778191003120/_buildManifest.js
+/_next/static/1778191003120/_ssgManifest.js
+/_next/static/chunks/1908-fd57ee6fc742cad4.js
+/_next/static/chunks/3078-ec521221ef0c9239.js
+/_next/static/chunks/37a763b4-6a6ff70e7db4e52d.js
+/_next/static/chunks/520c8229-b6fc404b291f8d07.js
+/_next/static/chunks/5775-cb75b266b1b7ffc5.js
+/_next/static/chunks/8041-423c9b8e4e61a1a6.js
+/_next/static/chunks/bee240a3-a585743db7274c27.js
+/_next/static/chunks/fc83e031-f4ce05bbf62dd5e0.js
+/_next/static/chunks/framework-b0ec748c7a4c483a.js
+/_next/static/chunks/main-474fe7d5e346f1d5.js
+/_next/static/chunks/pages/%5Bgroup%5D/about-8f8ca9d443d12c89.js
+/_next/static/chunks/pages/_app-3e0b62a3a35288b9.js
+/_next/static/chunks/polyfills-42372ed130431b0a.js
+/_next/static/chunks/webpack-f02e592b32551747.js

@@ -8,7 +8,11 @@
       "actor": "memo23/skool-posts-with-comments-scraper",
       "input_summary": "tab=community, maxItems=2000, commentsLimit=500, storeName=pradajones-community-202605",
       "expected_records": "500-2000",
-      "ceiling_usd": 9.02
+      "ceiling_usd": 9.02,
+      "status": "SUCCEEDED",
+      "datasetId": "9es25n8c2jmDz7eCh",
+      "actual_items": 1300,
+      "actual_cost_usd": 5.86
     },
     {
       "label": "skool-classroom",
@@ -16,7 +20,11 @@
       "actor": "memo23/skool-posts-with-comments-scraper",
       "input_summary": "tab=classroom, maxItems=300, commentsLimit=100, storeName=pradajones-classroom-202605",
       "expected_records": "10-100",
-      "ceiling_usd": 1.37
+      "ceiling_usd": 1.37,
+      "status": "SUCCEEDED",
+      "datasetId": "IDDIYvZHH0OnJCnt8",
+      "actual_items": 189,
+      "actual_cost_usd": 0.87
     },
     {
       "label": "instagram-posts",
@@ -24,7 +32,13 @@
       "actor": "apify/instagram-scraper",
       "input_summary": "resultsType=posts, resultsLimit=500, addParentData=true",
       "expected_records": "100-500",
-      "ceiling_usd": 1.35
+      "ceiling_usd": 1.35,
+      "status": "SUCCEEDED",
+      "datasetId": "saoe25cLuM28t1Vcl",
+      "actual_items": 500,
+      "actual_cost_usd": 1.35
     }
-  ]
+  ],
+  "completed": true,
+  "total_cost_usd": 8.08
 }
