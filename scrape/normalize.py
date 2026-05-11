@@ -62,22 +62,50 @@ def _skool_user(u: dict | None) -> dict:
 
 
 def normalize_skool_post(rec: dict) -> dict:
+    # Classroom modules have flat content + courseMetaDetails; community posts have metadata.content + user.
+    rec_type = rec.get("type") or "post"
+    is_module = rec_type == "module"
+    course_meta = rec.get("courseMetaDetails") or {}
+
+    if is_module:
+        author = {
+            "id": None,
+            "handle": "pradajones",
+            "displayName": "Prada Jones",
+            "bio": None,
+            "instagram": "pradajones",
+        }
+        text = rec.get("content") or ""
+        title = rec.get("title") or course_meta.get("title")
+        timestamp = iso(rec.get("createdAt") or course_meta.get("createdAt"))
+        likes = 0
+        comments_count = 0
+    else:
+        author = _skool_user(rec.get("user"))
+        text = get(rec, "metadata", "content") or rec.get("content") or ""
+        title = rec.get("title") or get(rec, "metadata", "title")
+        timestamp = iso(rec.get("createdAt"))
+        likes = get(rec, "metadata", "upvotes", default=0) or 0
+        comments_count = get(rec, "metadata", "comments", default=0) or 0
+
     return {
         "source": "skool",
         "id": rec.get("id"),
-        "type": "post",
-        "text": get(rec, "metadata", "content") or rec.get("content") or "",
-        "title": rec.get("title") or get(rec, "metadata", "title"),
-        "author": _skool_user(rec.get("user")),
+        "type": rec_type,
+        "text": text,
+        "title": title,
+        "author": author,
         "engagement": {
-            "likes": get(rec, "metadata", "upvotes", default=0) or 0,
-            "comments": get(rec, "metadata", "comments", default=0) or 0,
+            "likes": likes,
+            "comments": comments_count,
             "saves": None,
             "shares": None,
         },
-        "timestamp": iso(rec.get("createdAt")),
+        "timestamp": timestamp,
         "url": rec.get("url") or rec.get("urlAjax"),
         "parent_id": rec.get("parentId") or rec.get("rootId"),
+        "course_id": course_meta.get("id") if is_module else None,
+        "course_title": course_meta.get("title") if is_module else None,
         "raw": rec,
     }
 

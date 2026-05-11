@@ -1,0 +1,30 @@
+{
+  "started_at": "2026-05-11T16:27:23Z",
+  "budget_ceiling_usd": 11.74,
+  "runs": [
+    {
+      "label": "skool-community",
+      "runId": "3i5BDH4OKm5Pq3csF",
+      "actor": "memo23/skool-posts-with-comments-scraper",
+      "input_summary": "tab=community, maxItems=2000, commentsLimit=500, storeName=pradajones-community-202605",
+      "expected_records": "500-2000",
+      "ceiling_usd": 9.02
+    },
+    {
+      "label": "skool-classroom",
+      "runId": "ANnNLpfCR74jQgOBc",
+      "actor": "memo23/skool-posts-with-comments-scraper",
+      "input_summary": "tab=classroom, maxItems=300, commentsLimit=100, storeName=pradajones-classroom-202605",
+      "expected_records": "10-100",
+      "ceiling_usd": 1.37
+    },
+    {
+      "label": "instagram-posts",
+      "runId": "i2PKl68ReXpLs8Qbh",
+      "actor": "apify/instagram-scraper",
+      "input_summary": "resultsType=posts, resultsLimit=500, addParentData=true",
+      "expected_records": "100-500",
+      "ceiling_usd": 1.35
+    }
+  ]
+}
