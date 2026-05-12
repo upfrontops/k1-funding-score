@@ -1,0 +1,1665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The Funding Score — K1 · v2 Calm Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --bg-elev: #141414;
+    --bg-card: #1a1a1a;
+    --border: rgba(255,255,255,0.08);
+    --border-hot: rgba(196,32,38,0.4);
+    --red: #C42026;
+    --red-dim: #8B0000;
+    --red-glow: rgba(196,32,38,0.35);
+    --white: #ffffff;
+    --muted: #888888;
+    --muted-2: #555555;
+    --font-display: 'Anton', 'Inter', sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+  }
+  *,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--white); font-family: var(--font-body); font-weight: 400; -webkit-font-smoothing: antialiased; }
+  body {
+    background-image:
+      radial-gradient(ellipse 1200px 600px at 20% -10%, rgba(196,32,38,0.10), transparent 60%),
+      radial-gradient(ellipse 800px 500px at 90% 30%, rgba(196,32,38,0.06), transparent 60%),
+      linear-gradient(180deg, #0a0a0a, #050505 100%);
+    background-attachment: fixed;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* Subtle noise + diagonal grid overlay for atmosphere */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(transparent 95%, rgba(255,255,255,0.03) 95%),
+      linear-gradient(90deg, transparent 95%, rgba(255,255,255,0.025) 95%);
+    background-size: 80px 80px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.04 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: overlay;
+  }
+  main, nav, header, footer, section { position: relative; z-index: 2; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .display { font-family: var(--font-display); font-weight: 400; line-height: 0.92; letter-spacing: -0.005em; text-transform: uppercase; }
+  h1, h2, h3 { font-family: var(--font-body); font-weight: 900; letter-spacing: -0.025em; line-height: 1.05; }
+  p { line-height: 1.55; }
+
+  /* Reusable section bits */
+  .eyebrow {
+    display: inline-block;
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 28px; height: 2px;
+    background: var(--red);
+    vertical-align: middle;
+    margin-right: 14px;
+    transform: translateY(-2px);
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--red);
+    color: var(--white);
+    padding: 18px 32px;
+    border: none;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 0 1px var(--red), 0 8px 30px -8px var(--red-glow);
+    border-radius: 2px;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--red), 0 14px 44px -8px var(--red-glow); }
+  .btn-primary .arrow { width: 14px; height: 10px; }
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--white);
+    padding: 18px 28px;
+    border: 1px solid rgba(255,255,255,0.25);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: transparent;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.04); }
+
+  /* =========================== NAV =========================== */
+  nav {
+    position: sticky; top: 0;
+    z-index: 50;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .row {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 72px;
+  }
+  .k1-mark {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none; color: var(--white);
+  }
+  .k1-mark .k1-logo {
+    width: 42px; height: 40px;
+    object-fit: contain; object-position: center;
+    border-radius: 3px;
+    background: #000;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  .k1-mark .lockup { display: flex; flex-direction: column; line-height: 1; }
+  .k1-mark .lockup .word { font-weight: 800; font-size: 14px; letter-spacing: 0.02em; }
+  .k1-mark .lockup .sub { font-size: 9.5px; letter-spacing: 0.32em; color: var(--muted); font-weight: 600; margin-top: 4px; text-transform: uppercase; }
+  nav .links { display: flex; gap: 36px; }
+  nav .links a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: color 0.15s;
+  }
+  nav .links a:hover { color: var(--white); }
+  nav .cta-mini {
+    background: var(--red);
+    color: #fff;
+    padding: 12px 22px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px var(--red);
+  }
+
+  /* =========================== HERO =========================== */
+  .hero {
+    padding: 110px 0 130px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero .grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(196,32,38,0.10);
+    border: 1px solid rgba(196,32,38,0.35);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 32px;
+  }
+  .hero .tag .dot { width: 6px; height: 6px; background: var(--red); border-radius: 50%; box-shadow: 0 0 0 4px rgba(196,32,38,0.2); }
+  .hero h1 {
+    font-size: clamp(56px, 8vw, 96px);
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+    margin-bottom: 28px;
+  }
+  .hero h1 .red { color: var(--red); display: block; }
+  .hero h1 .display-word {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    line-height: 0.9;
+    display: inline-block;
+  }
+  .hero .sub {
+    font-size: 19px;
+    color: rgba(255,255,255,0.7);
+    max-width: 540px;
+    margin-bottom: 40px;
+  }
+  .hero .ctas { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .hero .signature {
+    margin-top: 42px;
+    display: flex; align-items: flex-start; gap: 18px;
+    padding: 20px 22px;
+    background: rgba(255,255,255,0.02);
+    border-left: 3px solid var(--red);
+    border-radius: 0 6px 6px 0;
+    max-width: 600px;
+  }
+  .hero .signature .sig-photo {
+    width: 56px; height: 56px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--red);
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px -4px rgba(196,32,38,0.6);
+  }
+  .hero .signature .sig-quote { flex: 1; }
+  .hero .signature .sig-quote p {
+    font-size: 15px; color: rgba(255,255,255,0.85);
+    font-style: italic; line-height: 1.5;
+    font-weight: 500;
+  }
+  .hero .signature .sig-quote p em { color: var(--red); font-style: italic; font-weight: 700; }
+  .hero .signature .sig-line { margin-top: 10px; display: flex; flex-direction: column; }
+  .hero .signature .sig-line .who { font-weight: 800; font-size: 13px; color: #fff; letter-spacing: 0.02em; }
+  .hero .signature .sig-line .bona {
+    font-size: 10px; color: var(--muted); letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; margin-top: 3px;
+  }
+
+  /* Phone-frame gauge */
+  .phone-stage { display: flex; justify-content: center; position: relative; }
+  .phone-stage::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(196,32,38,0.22), transparent 70%);
+    filter: blur(8px);
+    z-index: -1;
+  }
+  .phone {
+    width: 320px;
+    height: 640px;
+    border-radius: 44px;
+    background: linear-gradient(180deg, #1a1a1a, #0c0c0c);
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow:
+      inset 0 0 0 8px rgba(255,255,255,0.025),
+      0 60px 90px -40px rgba(0,0,0,0.9),
+      0 0 60px -10px rgba(196,32,38,0.22);
+    padding: 18px;
+    position: relative;
+  }
+  .phone .notch {
+    position: absolute;
+    top: 14px; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 26px;
+    background: #000;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .phone .screen {
+    height: 100%;
+    background: linear-gradient(180deg, #0e0e0e, #060606);
+    border-radius: 32px;
+    padding: 60px 24px 28px;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.04);
+    overflow: hidden;
+    position: relative;
+  }
+  .phone .screen::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 30%, rgba(196,32,38,0.15), transparent 60%);
+    pointer-events: none;
+  }
+  .phone .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%;
+    margin-bottom: 18px;
+    font-size: 10px; color: var(--muted); letter-spacing: 0.22em; text-transform: uppercase;
+    font-weight: 700;
+  }
+  .phone .app-header .badge {
+    background: var(--red); color: #fff; padding: 4px 8px; border-radius: 2px; font-size: 9px;
+  }
+  .phone .gauge-wrap { margin: 8px 0 14px; position: relative; }
+  .phone .gauge-num {
+    position: absolute;
+    inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .phone .gauge-num .big {
+    font-family: var(--font-display);
+    font-size: 88px;
+    line-height: 0.9;
+    color: var(--white);
+    letter-spacing: -0.02em;
+  }
+  .phone .gauge-num .denom { color: var(--muted); font-size: 14px; letter-spacing: 0.2em; font-weight: 600; }
+  .phone .tier-pill {
+    margin-top: 12px;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(196,32,38,0.12);
+    border: 1px solid rgba(196,32,38,0.45);
+    color: var(--red);
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .phone .tier-pill::before {
+    content: ''; width: 6px; height: 6px; background: var(--red); border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(196,32,38,0.25);
+  }
+  .phone .breakdown {
+    width: 100%;
+    margin-top: 22px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .phone .row-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 10px 12px;
+    border-radius: 4px;
+  }
+  .phone .row-item .lbl { font-size: 10px; color: var(--muted); letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
+  .phone .row-item .val { font-family: var(--font-display); font-size: 18px; color: var(--white); }
+  .phone .row-item.weak .val { color: var(--red); }
+  .phone .scroll-hint {
+    margin-top: 16px;
+    font-size: 9px;
+    color: var(--muted-2);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  /* =========================== PAIN =========================== */
+  .pain {
+    padding: 110px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(ellipse 600px 400px at 80% 50%, rgba(196,32,38,0.06), transparent 70%);
+  }
+  .pain .head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 60px; gap: 40px; }
+  .pain .head-left { max-width: 720px; }
+  .pain .head-left .eyebrow { margin-bottom: 16px; }
+  .pain h2 {
+    font-size: clamp(40px, 5.5vw, 64px);
+    max-width: 640px;
+  }
+  .pain h2 .red { color: var(--red); }
+  .pain .legend {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    max-width: 240px;
+    text-align: right;
+    line-height: 1.6;
+  }
+  .pain .cards {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  }
+  .pain .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 36px 32px 28px;
+    position: relative;
+    border-radius: 2px;
+    min-height: 280px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .pain .card:hover { border-color: var(--border-hot); transform: translateY(-3px); }
+  .pain .card .glyph {
+    font-family: var(--font-display);
+    color: var(--red);
+    font-size: 56px;
+    line-height: 0.8;
+    position: absolute;
+    top: 20px; left: 30px;
+    opacity: 0.85;
+  }
+  .pain .card blockquote {
+    font-family: var(--font-body);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--white);
+    padding-top: 60px;
+    font-style: italic;
+  }
+  .pain .card cite {
+    display: block;
+    margin-top: 24px;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .pain .card cite .who { color: var(--red); }
+
+  /* =========================== WHAT IT DOES =========================== */
+  .tool { padding: 130px 0; }
+  .tool .head { text-align: left; max-width: 720px; margin-bottom: 70px; }
+  .tool h2 {
+    font-size: clamp(40px, 5vw, 60px);
+  }
+  .tool .meter {
+    margin-top: 32px;
+    display: flex; gap: 12px;
+    font-family: var(--font-display);
+  }
+  .tool .meter .step {
+    display: flex; align-items: baseline; gap: 6px;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tool .meter .step .n { color: var(--red); font-size: 40px; line-height: 1; }
+  .tool .meter .sep { color: var(--muted-2); font-size: 28px; font-family: var(--font-display); align-self: center; }
+
+  .tool .grid-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .tool .block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 40px 36px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .tool .block:hover { border-color: var(--border-hot); }
+  .tool .block::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+    transform: scaleY(0); transform-origin: top;
+    transition: transform 0.3s;
+  }
+  .tool .block:hover::before { transform: scaleY(1); }
+  .tool .block .num {
+    display: inline-flex; align-items: center;
+    color: var(--red);
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    margin-bottom: 22px;
+  }
+  .tool .block .num::after {
+    content: '';
+    display: inline-block;
+    width: 36px; height: 1px;
+    background: var(--red);
+    margin-left: 12px;
+  }
+  .tool .block .icon {
+    width: 56px; height: 56px;
+    margin-bottom: 22px;
+    color: var(--red);
+  }
+  .tool .block .icon-art {
+    margin-bottom: 22px;
+    color: var(--red);
+    display: inline-block;
+  }
+  .tool .block .icon-art svg {
+    width: 72px; height: 72px;
+    display: block;
+  }
+  .tool .stack-total {
+    margin-top: 48px;
+    padding: 36px 40px;
+    background: linear-gradient(90deg, rgba(196,32,38,0.10), rgba(196,32,38,0.02));
+    border: 1px solid rgba(196,32,38,0.35);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+  .tool .stack-total .lbl { font-size: 11px; color: var(--muted); letter-spacing: 0.24em; text-transform: uppercase; font-weight: 700; }
+  .tool .stack-total .vs {
+    display: flex; align-items: baseline; gap: 18px;
+    font-family: var(--font-display);
+  }
+  .tool .stack-total .vs .strike {
+    color: var(--muted-2);
+    font-size: 44px;
+    text-decoration: line-through;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 3px;
+  }
+  .tool .stack-total .vs .now { color: var(--red); font-size: 64px; line-height: 1; }
+  .tool .stack-total .meta { font-size: 11px; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; max-width: 280px; text-align: right; line-height: 1.5; }
+  .tool .block h3 {
+    font-size: 26px;
+    margin-bottom: 12px;
+    color: var(--white);
+  }
+  .tool .block p {
+    color: rgba(255,255,255,0.65);
+    font-size: 15px;
+    max-width: 440px;
+  }
+  .tool .block .weight {
+    margin-top: 22px;
+    font-size: 11px; color: var(--muted); letter-spacing: 0.24em; text-transform: uppercase; font-weight: 700;
+  }
+  .tool .block .weight strong { color: var(--red); }
+
+  /* =========================== VOICE / PULL QUOTE =========================== */
+  .voice {
+    padding: 130px 0;
+    background:
+      radial-gradient(ellipse 700px 400px at 50% 50%, rgba(196,32,38,0.12), transparent 70%);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .voice .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+  }
+  .voice .voice-eyebrow {
+    display: inline-block;
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+    padding: 6px 16px;
+    border: 1px solid rgba(196,32,38,0.4);
+    border-radius: 999px;
+    background: rgba(196,32,38,0.08);
+  }
+  .voice .open-q {
+    font-family: var(--font-display);
+    color: var(--red);
+    font-size: 220px;
+    line-height: 0.6;
+    margin-bottom: 0;
+    user-select: none;
+  }
+  .voice blockquote {
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: clamp(28px, 3.4vw, 44px);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--white);
+    margin: -50px 0 40px;
+    font-style: italic;
+  }
+  .voice blockquote .accent { color: var(--red); font-style: italic; }
+  .voice .attrib {
+    display: inline-flex; align-items: center; gap: 18px;
+  }
+  .voice .avatar {
+    width: 64px; height: 64px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--red);
+    box-shadow: 0 8px 20px -6px rgba(196,32,38,0.5);
+    background: #0A0A0A;
+  }
+  .voice .who-line { text-align: left; line-height: 1.2; }
+  .voice .who-line .name { font-weight: 800; font-size: 15px; }
+  .voice .who-line .role { font-size: 11px; color: var(--muted); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; margin-top: 4px; }
+
+  /* =========================== TESTIMONIALS =========================== */
+  .wins { padding: 130px 0; }
+  .wins .head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 50px; gap: 30px; }
+  .wins .head-left { max-width: 720px; }
+  .wins .head-left .eyebrow { margin-bottom: 14px; }
+  .wins h2 { font-size: clamp(36px, 4.6vw, 56px); }
+  .wins h2 .red { color: var(--red); }
+  .wins .stat { text-align: right; }
+  .wins .stat .big { font-family: var(--font-display); font-size: 64px; line-height: 1; color: var(--white); }
+  .wins .stat .lbl { font-size: 11px; color: var(--muted); letter-spacing: 0.24em; text-transform: uppercase; font-weight: 700; margin-top: 8px; }
+  .wins .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .wins .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .wins .card .ribbon {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--red);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 10px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 6px 10px;
+    border-radius: 2px;
+  }
+  .wins .card .header-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 28px 28px 0;
+  }
+  .wins .card .photo {
+    width: 56px; height: 56px; border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--red);
+    box-shadow: 0 4px 12px -4px rgba(196,32,38,0.4);
+  }
+  .wins .card .photo-text {
+    background: linear-gradient(135deg, #2a2a2a, #0f0f0f);
+    border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-family: var(--font-display);
+    color: #fff;
+    font-size: 18px;
+    box-shadow: none;
+  }
+  .wins .card .who-block { flex: 1; }
+  .wins .card .who { font-weight: 800; font-size: 15px; }
+  .wins .card .where { font-size: 11px; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; margin-top: 3px; }
+  .wins .card .body { padding: 22px 28px 0; flex: 1; }
+  .wins .card .body p {
+    font-size: 15px; color: rgba(255,255,255,0.78); line-height: 1.55;
+  }
+  .wins .card .deal {
+    margin: 24px 28px 26px;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    display: flex; gap: 18px;
+  }
+  .wins .card .deal .col { display: flex; flex-direction: column; }
+  .wins .card .deal .col .lbl { font-size: 9.5px; color: var(--muted); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .wins .card .deal .col .val { font-family: var(--font-display); font-size: 22px; color: var(--white); }
+  .wins .card .deal .col .val.up { color: var(--red); }
+
+  /* =========================== PRICING =========================== */
+  .pricing {
+    padding: 130px 0 140px;
+    background:
+      radial-gradient(ellipse 800px 600px at 50% 0%, rgba(196,32,38,0.10), transparent 60%);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .pricing .wrap { max-width: 720px; margin: 0 auto; text-align: center; }
+  .pricing h2 { font-size: clamp(40px, 5.4vw, 64px); margin-bottom: 20px; }
+  .pricing .sub { color: var(--muted); font-size: 15px; max-width: 540px; margin: 0 auto 56px; line-height: 1.6; }
+
+  .price-card {
+    background: linear-gradient(180deg, #161616 0%, #0c0c0c 100%);
+    border: 1px solid var(--red);
+    border-radius: 4px;
+    padding: 56px 56px 48px;
+    text-align: left;
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(196,32,38,0.4),
+      0 30px 80px -20px rgba(196,32,38,0.35),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    overflow: hidden;
+  }
+  .price-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+  }
+  .price-card .price-flag {
+    position: absolute;
+    top: 28px; right: 28px;
+    background: rgba(196,32,38,0.12);
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .price-card .name {
+    font-size: 13px; color: var(--muted); letter-spacing: 0.3em; text-transform: uppercase; font-weight: 700; margin-bottom: 20px;
+  }
+  .price-card .title {
+    font-size: 44px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 28px;
+  }
+  .price-card .title .red { color: var(--red); }
+  .price-card .price-row { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 40px; }
+  .price-card .currency { font-family: var(--font-display); font-size: 60px; color: var(--white); line-height: 0.95; }
+  .price-card .amount { font-family: var(--font-display); font-size: 180px; line-height: 0.82; color: var(--white); letter-spacing: -0.04em; }
+  .price-card .terms {
+    display: flex; flex-direction: column; justify-content: end;
+    margin-bottom: 22px;
+  }
+  .price-card .terms .one-time { font-size: 13px; color: var(--muted); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; line-height: 1.4; }
+  .price-card .terms .one-time strong { color: var(--white); }
+  .price-card .bullets {
+    list-style: none;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px 32px;
+    margin-bottom: 40px;
+  }
+  .price-card .bullets li {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 15px; color: rgba(255,255,255,0.85); line-height: 1.4;
+  }
+  .price-card .bullets svg { flex-shrink: 0; margin-top: 2px; color: var(--red); }
+  .price-card .cta-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .price-card .cta-row .btn-primary { padding: 22px 40px; font-size: 16px; }
+  .price-card .below {
+    font-size: 12px; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; line-height: 1.6;
+    margin-top: 24px;
+  }
+  .price-card .below strong { color: var(--white); }
+  .price-card .upgrade-hint {
+    margin-top: 32px;
+    padding: 20px 24px;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.02);
+  }
+  .price-card .upgrade-hint .lbl {
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .price-card .upgrade-hint .copy {
+    font-size: 14px;
+    color: rgba(255,255,255,0.72);
+    line-height: 1.6;
+  }
+  .price-card .upgrade-hint .copy strong { color: var(--white); }
+
+  /* =========================== FAQ =========================== */
+  .faq { padding: 130px 0; }
+  .faq .head { text-align: center; margin-bottom: 60px; }
+  .faq h2 { font-size: clamp(36px, 4.6vw, 56px); }
+  .faq .list { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .faq .item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 26px 32px;
+    transition: border-color 0.2s;
+  }
+  .faq .item:hover { border-color: var(--border-hot); }
+  .faq .item .q {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px;
+    cursor: default;
+  }
+  .faq .item .q .text { font-size: 17px; font-weight: 700; color: var(--white); line-height: 1.4; }
+  .faq .item .q .toggle {
+    width: 28px; height: 28px;
+    border: 1px solid var(--red);
+    color: var(--red);
+    display: grid; place-items: center;
+    font-family: var(--font-display);
+    font-size: 18px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .faq .item.open { border-color: var(--border-hot); }
+  .faq .item.open .toggle { background: var(--red); color: #fff; }
+  .faq .item .a {
+    color: rgba(255,255,255,0.7);
+    font-size: 15px;
+    line-height: 1.65;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .faq .item.open .a { display: block; }
+
+  /* =========================== FINAL CTA =========================== */
+  .final {
+    padding: 110px 0;
+    background:
+      linear-gradient(90deg, rgba(196,32,38,0.18), rgba(196,32,38,0.06) 60%, rgba(196,32,38,0.18)),
+      var(--bg);
+    border-top: 1px solid var(--red);
+    border-bottom: 1px solid var(--red);
+    position: relative;
+    overflow: hidden;
+  }
+  .final::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 20% 50%, rgba(196,32,38,0.20), transparent 40%),
+      radial-gradient(circle at 80% 50%, rgba(196,32,38,0.20), transparent 40%);
+  }
+  .final .wrap { position: relative; text-align: center; max-width: 920px; margin: 0 auto; }
+  .final .eyebrow { color: rgba(255,255,255,0.85); }
+  .final .eyebrow::before { background: #fff; }
+  .final h2 {
+    font-size: clamp(48px, 6.5vw, 80px);
+    margin-bottom: 36px;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .final h2 .word {
+    display: inline-block;
+    margin: 0 8px;
+  }
+  .final h2 .word.dot { color: var(--red); }
+  .final .final-sub {
+    font-size: 17px;
+    color: rgba(255,255,255,0.78);
+    max-width: 640px;
+    margin: 0 auto 32px;
+    line-height: 1.55;
+    font-style: italic;
+  }
+  .final .btn-primary {
+    background: #fff;
+    color: var(--bg);
+    box-shadow: 0 0 0 1px #fff, 0 14px 40px -8px rgba(255,255,255,0.4);
+    font-size: 16px;
+    padding: 22px 44px;
+  }
+  .final .btn-primary:hover { background: #fff; color: var(--bg); }
+  .final .micro { margin-top: 20px; font-size: 12px; color: rgba(255,255,255,0.55); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; }
+
+  /* =========================== FOOTER =========================== */
+  footer {
+    padding: 60px 0 50px;
+    background: #050505;
+    border-top: 1px solid var(--border);
+  }
+  footer .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap;
+  }
+  footer .copy {
+    font-size: 11px; color: var(--muted-2); letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600;
+  }
+  footer .links { display: flex; gap: 32px; }
+  footer .links a { color: var(--muted); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; text-decoration: none; }
+  footer .links a:hover { color: var(--white); }
+
+  /* Stagger entrance — purely cosmetic */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero h1, .hero .sub, .hero .ctas, .hero .stamp, .phone-stage { animation: rise 0.9s ease-out both; }
+  .hero .sub { animation-delay: 0.1s; }
+  .hero .ctas { animation-delay: 0.2s; }
+  .hero .stamp { animation-delay: 0.3s; }
+  .phone-stage { animation-delay: 0.15s; animation-duration: 1.2s; }
+
+  /* =========================== MOBILE =========================== */
+  @media (max-width: 800px) {
+    .container { padding: 0 20px; }
+    nav .row { height: 60px; }
+    nav .links { display: none; }
+    nav .cta-mini { padding: 10px 14px; font-size: 11px; }
+    .k1-mark .sigil { width: 34px; height: 34px; font-size: 18px; }
+    .k1-mark .lockup .word { font-size: 12px; }
+    .k1-mark .lockup .sub { display: none; }
+
+    .hero { padding: 50px 0 80px; }
+    .hero .grid { grid-template-columns: 1fr; gap: 50px; }
+    .hero h1 { font-size: 44px; line-height: 1; margin-bottom: 22px; }
+    .hero .sub { font-size: 16px; margin-bottom: 30px; }
+    .hero .ctas { gap: 12px; flex-direction: column; align-items: stretch; }
+    .hero .btn-primary, .hero .btn-outline { padding: 16px 20px; font-size: 13px; justify-content: center; width: 100%; }
+    .hero .signature {
+      margin-top: 30px; padding: 16px 18px; gap: 14px;
+      flex-direction: row;
+    }
+    .hero .signature .sig-photo { width: 48px; height: 48px; }
+    .hero .signature .sig-quote p { font-size: 14px; }
+    .hero .signature .sig-line .who { font-size: 12px; }
+    .hero .signature .sig-line .bona { font-size: 9px; letter-spacing: 0.14em; }
+    .phone { width: 260px; height: 520px; padding: 12px; }
+    .phone .notch { width: 100px; }
+    .phone .screen { padding: 48px 18px 22px; border-radius: 24px; }
+    .phone .gauge-wrap svg { width: 200px; height: 200px; }
+    .phone .gauge-num .big { font-size: 72px; }
+    .phone-stage::before { inset: -20px; }
+
+    .pain { padding: 70px 0; }
+    .pain .head { flex-direction: column; align-items: flex-start; gap: 18px; margin-bottom: 36px; }
+    .pain .legend { text-align: left; max-width: 100%; }
+    .pain h2 { font-size: 34px; }
+    .pain .cards { grid-template-columns: 1fr; gap: 14px; }
+    .pain .card { min-height: auto; padding: 28px 24px 22px; }
+    .pain .card .glyph { font-size: 40px; top: 16px; left: 22px; }
+    .pain .card blockquote { font-size: 16px; padding-top: 42px; }
+
+    .tool { padding: 80px 0; }
+    .tool .head { margin-bottom: 40px; }
+    .tool h2 { font-size: 30px; }
+    .tool .meter { flex-wrap: wrap; gap: 6px 12px; }
+    .tool .meter .step { font-size: 10px; }
+    .tool .meter .step .n { font-size: 26px; }
+    .tool .meter .sep { font-size: 18px; }
+    .tool .grid-2x2 { grid-template-columns: 1fr; gap: 14px; }
+    .tool .block { padding: 28px 24px; }
+    .tool .block h3 { font-size: 22px; }
+    .tool .block p { font-size: 14px; }
+
+    .voice { padding: 80px 0; }
+    .voice .open-q { font-size: 140px; }
+    .voice blockquote { font-size: 22px; margin: -28px 0 28px; line-height: 1.2; }
+    .voice .avatar { width: 48px; height: 48px; font-size: 18px; }
+
+    .wins { padding: 80px 0; }
+    .wins .head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 36px; }
+    .wins .stat { text-align: left; }
+    .wins .stat .big { font-size: 44px; }
+    .wins h2 { font-size: 30px; }
+    .wins .cards { grid-template-columns: 1fr; gap: 16px; }
+    .wins .card .deal { flex-wrap: wrap; gap: 12px; margin: 18px 22px 22px; }
+    .wins .card .header-row { padding: 22px 22px 0; }
+    .wins .card .body { padding: 18px 22px 0; }
+    .wins .card .deal .col .val { font-size: 18px; }
+
+    .pricing { padding: 80px 0; }
+    .pricing h2 { font-size: 34px; }
+    .pricing .sub { font-size: 14px; margin-bottom: 36px; }
+    .price-card { padding: 32px 22px 28px; }
+    .price-card .price-flag { position: static; display: inline-block; margin-bottom: 16px; font-size: 10px; }
+    .price-card .name { font-size: 11px; }
+    .price-card .title { font-size: 26px; margin-bottom: 22px; }
+    .price-card .price-row { flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+    .price-card .currency { font-size: 36px; }
+    .price-card .amount { font-size: 96px; line-height: 0.85; }
+    .price-card .terms .one-time { font-size: 11px; }
+    .price-card .bullets { grid-template-columns: 1fr; gap: 10px; margin-bottom: 28px; }
+    .price-card .bullets li { font-size: 14px; }
+    .price-card .cta-row .btn-primary { width: 100%; justify-content: center; padding: 18px 28px; font-size: 14px; }
+
+    .faq { padding: 80px 0; }
+    .faq h2 { font-size: 30px; }
+    .faq .item { padding: 22px 22px; }
+    .faq .item .q { gap: 16px; }
+    .faq .item .q .text { font-size: 15px; }
+    .faq .item .a { font-size: 14px; }
+
+    .final { padding: 70px 0; }
+    .final h2 { font-size: 32px; line-height: 1.12; }
+    .final h2 .word { display: inline-block; margin: 0 4px; }
+    .final .btn-primary { width: 100%; justify-content: center; padding: 18px 28px; font-size: 14px; }
+
+    footer { padding: 40px 0 36px; }
+    footer .row { flex-direction: column; align-items: flex-start; gap: 22px; }
+    footer .links { flex-wrap: wrap; gap: 18px; }
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 0 16px; }
+    .hero h1 { font-size: 38px; }
+    .price-card .amount { font-size: 84px; }
+    .voice blockquote { font-size: 19px; }
+    .voice .open-q { font-size: 110px; }
+    .final h2 { font-size: 28px; }
+  }
+
+  /* ============================================================
+     THEME OVERRIDE — V2 "CALM TECH" (Tailscale / Linear-light)
+     Palette: white + slate + deep teal + soft amber spark
+     ============================================================ */
+  :root {
+    --bg: #ffffff;
+    --bg-elev: #F8FAFC;
+    --bg-card: #ffffff;
+    --border: rgba(15, 23, 42, 0.08);
+    --border-hot: rgba(15, 118, 110, 0.30);
+    --red: #0F766E;
+    --red-dim: #115E59;
+    --red-glow: rgba(15, 118, 110, 0.22);
+    --white: #0F172A;
+    --muted: #475569;
+    --muted-2: #94A3B8;
+    --success: #059669;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse 1200px 600px at 20% -10%, rgba(15, 118, 110, 0.05), transparent 60%),
+      radial-gradient(ellipse 800px 500px at 90% 30%, rgba(245, 158, 11, 0.04), transparent 60%),
+      linear-gradient(180deg, #ffffff 0%, #F8FAFC 100%) !important;
+  }
+  body::before {
+    background-image:
+      linear-gradient(transparent 95%, rgba(15, 23, 42, 0.035) 95%),
+      linear-gradient(90deg, transparent 95%, rgba(15, 23, 42, 0.035) 95%) !important;
+  }
+  body::after { opacity: 0 !important; }
+  nav { background: rgba(255,255,255,0.92); border-bottom-color: var(--border); }
+  .k1-mark .k1-logo { background: #fff; box-shadow: 0 0 0 1px var(--border); }
+  .k1-mark .lockup .sub { color: var(--muted); }
+  nav .links a { color: rgba(15, 23, 42, 0.68); }
+  nav .links a:hover { color: var(--white); }
+  nav .cta-mini { background: var(--red); color: #fff; box-shadow: 0 0 0 1px var(--red), 0 4px 14px -2px var(--red-glow); }
+  .btn-primary { background: var(--red); color: #fff !important; box-shadow: 0 0 0 1px var(--red), 0 8px 30px -8px var(--red-glow); }
+  .btn-outline { color: var(--white); border-color: rgba(15, 23, 42, 0.22); }
+  .btn-outline:hover { border-color: rgba(15, 23, 42, 0.55); background: rgba(15, 23, 42, 0.04); }
+  .eyebrow { color: var(--red); }
+  .eyebrow::before { background: var(--red); }
+  .hero .tag { background: rgba(15, 118, 110, 0.07); border-color: var(--border-hot); color: var(--red); }
+  .hero .tag .dot { background: var(--red); box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.15); }
+  .hero h1 .display-word { color: var(--white); }
+  .hero h1 .red { color: var(--red); }
+  .hero .sub { color: rgba(15, 23, 42, 0.65); }
+  .hero .signature { background: rgba(15, 23, 42, 0.03); border-left-color: var(--red); }
+  .hero .signature .sig-photo { border-color: var(--red); }
+  .hero .signature .sig-quote p { color: rgba(15, 23, 42, 0.80); }
+  .hero .signature .sig-quote p em { color: var(--red); }
+  .hero .signature .sig-line .who { color: var(--white); }
+  .hero .signature .sig-line .bona { color: var(--muted); }
+  .phone-stage::before { background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(15, 118, 110, 0.18), transparent 70%); }
+  .pain { background: radial-gradient(ellipse 600px 400px at 80% 50%, rgba(245, 158, 11, 0.05), transparent 70%); border-top-color: var(--border); border-bottom-color: var(--border); }
+  .pain h2 .red { color: var(--red); }
+  .pain .legend { color: var(--muted); }
+  .pain .card { background: var(--bg-elev); border-color: var(--border); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03); }
+  .pain .card:hover { border-color: var(--border-hot); box-shadow: 0 4px 16px -4px var(--red-glow); }
+  .pain .card .glyph { color: var(--red); }
+  .pain .card blockquote { color: var(--white); }
+  .pain .card cite { color: var(--muted); }
+  .pain .card cite .who { color: var(--red); }
+  .tool .meter .step { color: var(--muted); }
+  .tool .meter .step .n { color: var(--red); }
+  .tool .meter .sep { color: var(--muted-2); }
+  .tool .block { background: var(--bg-elev); border-color: var(--border); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03); }
+  .tool .block:hover { border-color: var(--border-hot); box-shadow: 0 4px 16px -4px var(--red-glow); }
+  .tool .block::before { background: var(--red); }
+  .tool .block .num { color: var(--red); }
+  .tool .block .num::after { background: var(--red); }
+  .tool .block h3 { color: var(--white); }
+  .tool .block p { color: rgba(15, 23, 42, 0.62); }
+  .tool .block p strong { color: var(--white); }
+  .tool .block .icon-art svg { color: var(--red); }
+  .tool .block .icon-art svg rect[fill="#1a1a1a"] { fill: #ECFDF5; }
+  .tool .block .icon-art svg rect[fill="#0A0A0A"] { fill: #ffffff; }
+  .tool .block .icon-art svg polygon[fill="#0A0A0A"] { fill: #ffffff; }
+  .tool .block .icon-art svg circle[fill="#0A0A0A"] { fill: #ffffff; }
+  .tool .block .icon-art svg circle[stroke="#1c1c1c"] { stroke: #CBD5E1; }
+  .tool .block .icon-art svg circle[stroke="#2a2a2a"] { stroke: #94A3B8; }
+  .tool .block .icon-art svg [stroke="#666"] { stroke: var(--muted); }
+  .tool .block .icon-art svg [stroke="#C42026"] { stroke: var(--red); }
+  .tool .block .icon-art svg circle[fill="#C42026"] { fill: var(--red); }
+  .tool .block .icon-art svg polygon[fill="#C42026"] { fill: var(--red); }
+  .tool .block .icon-art svg rect[fill="#C42026"] { fill: var(--red); }
+  .tool .block .icon-art svg text[fill="#C42026"] { fill: var(--red); }
+  .tool .stack-total { background: linear-gradient(90deg, rgba(15, 118, 110, 0.06), rgba(15, 118, 110, 0.02)); border-color: var(--border-hot); }
+  .tool .stack-total .lbl { color: var(--muted); }
+  .tool .stack-total .vs .strike { color: var(--muted-2); text-decoration-color: var(--red); }
+  .tool .stack-total .vs .now { color: var(--red); }
+  .tool .stack-total .meta { color: var(--muted); }
+  .voice { background: radial-gradient(ellipse 700px 400px at 50% 50%, rgba(15, 118, 110, 0.07), transparent 70%); border-top-color: var(--border); border-bottom-color: var(--border); }
+  .voice .voice-eyebrow { color: var(--red); border-color: var(--border-hot); background: rgba(15, 118, 110, 0.06); }
+  .voice blockquote { color: var(--white); }
+  .voice blockquote .accent { color: var(--red); }
+  .voice .open-q { color: var(--red); }
+  .voice .avatar { border-color: var(--red); }
+  .voice .who-line .name { color: var(--white); }
+  .voice .who-line .role { color: var(--muted); }
+  .wins h2 .red { color: var(--red); }
+  .wins .stat .big { color: var(--white); }
+  .wins .stat .lbl { color: var(--muted); }
+  .wins .card { background: var(--bg-elev); border-color: var(--border); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03); }
+  .wins .card .ribbon { background: var(--red); }
+  .wins .card .photo-text { background: linear-gradient(135deg, #F1F5F9, #E2E8F0); color: var(--white); border-color: var(--border); }
+  .wins .card .who { color: var(--white); }
+  .wins .card .where { color: var(--muted); }
+  .wins .card .body p { color: rgba(15, 23, 42, 0.75); }
+  .wins .card .deal { border-top-color: var(--border); }
+  .wins .card .deal .col .lbl { color: var(--muted); }
+  .wins .card .deal .col .val { color: var(--white); }
+  .wins .card .deal .col .val.up { color: var(--success); }
+  .pricing { background: radial-gradient(ellipse 800px 600px at 50% 0%, rgba(15, 118, 110, 0.05), transparent 60%); border-top-color: var(--border); border-bottom-color: var(--border); }
+  .pricing .sub { color: var(--muted); }
+  .price-card { background: linear-gradient(180deg, #ffffff 0%, #F8FAFC 100%); border-color: var(--red); box-shadow: 0 0 0 1px var(--border-hot), 0 30px 60px -20px var(--red-glow), inset 0 1px 0 rgba(0,0,0,0.02); }
+  .price-card::before { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+  .price-card .price-flag { background: rgba(15, 118, 110, 0.08); border-color: var(--red); color: var(--red); }
+  .price-card .name { color: var(--muted); }
+  .price-card .title .red { color: var(--red); }
+  .price-card .currency, .price-card .amount { color: var(--white); }
+  .price-card .terms .one-time { color: var(--muted); }
+  .price-card .terms .one-time strong { color: var(--white); }
+  .price-card .bullets li { color: rgba(15, 23, 42, 0.82); }
+  .price-card .bullets svg { color: var(--red); }
+  .price-card .below { color: var(--muted); }
+  .price-card .below strong { color: var(--white); }
+  .price-card .upgrade-hint { background: rgba(15, 23, 42, 0.025); border-color: var(--border); }
+  .price-card .upgrade-hint .lbl { color: var(--red); }
+  .price-card .upgrade-hint .copy { color: rgba(15, 23, 42, 0.72); }
+  .price-card .upgrade-hint .copy strong { color: var(--white); }
+  .faq .item { background: var(--bg-elev); border-color: var(--border); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03); }
+  .faq .item:hover { border-color: var(--border-hot); }
+  .faq .item.open { border-color: var(--border-hot); box-shadow: 0 4px 16px -6px var(--red-glow); }
+  .faq .item .q .text { color: var(--white); }
+  .faq .item .q .toggle { border-color: var(--red); color: var(--red); }
+  .faq .item.open .toggle { background: var(--red); color: #fff; }
+  .faq .item .a { color: rgba(15, 23, 42, 0.7); border-top-color: var(--border); }
+  .final { background: linear-gradient(90deg, rgba(15, 118, 110, 0.12), rgba(15, 118, 110, 0.04) 60%, rgba(15, 118, 110, 0.12)), var(--bg); border-top: 1px solid var(--red); border-bottom: 1px solid var(--red); }
+  .final::before { background: radial-gradient(circle at 20% 50%, rgba(15, 118, 110, 0.14), transparent 40%), radial-gradient(circle at 80% 50%, rgba(15, 118, 110, 0.14), transparent 40%); }
+  .final .eyebrow { color: var(--red); }
+  .final .eyebrow::before { background: var(--red); }
+  .final h2 .word.dot { color: var(--red); }
+  .final .final-sub { color: rgba(15, 23, 42, 0.72); }
+  .final .btn-primary { background: var(--red); color: #ffffff !important; box-shadow: 0 0 0 1px var(--red), 0 14px 40px -8px var(--red-glow); }
+  .final .micro { color: var(--muted); }
+  footer { background: #F8FAFC; border-top-color: var(--border); }
+  footer .copy { color: var(--muted-2); }
+  footer .links a { color: var(--muted); }
+  footer .links a:hover { color: var(--white); }
+
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="container">
+    <div class="row">
+      <a class="k1-mark" href="#">
+        <img class="k1-logo" src="k1-logo.jpeg" alt="K1" />
+        <div class="lockup">
+          <span class="word">K1 Investors</span>
+          <span class="sub">by Prada Jones</span>
+        </div>
+      </a>
+      <div class="links">
+        <a href="#what-it-does">The Tool</a>
+        <a href="#testimonials">Wins</a>
+        <a href="#pricing">$27</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a class="cta-mini" href="#pricing">Get My Score →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="container">
+    <div class="grid">
+      <div>
+        <span class="tag"><span class="dot"></span>New from Prada Jones · Built for the K1 family</span>
+        <h1>
+          <span class="display-word">Stop guessing.</span><br />
+          <span class="red display-word">Know your</span><br />
+          <span class="red display-word">Funding Score.</span>
+        </h1>
+        <p class="sub">
+          Plug in your credit. Plug in your bank. Get your number in 60 seconds. No broker calls. No $5K "audits."
+        </p>
+        <div class="ctas">
+          <a class="btn-primary" href="#pricing">
+            Yes — Get My Funding Score · $27
+            <svg class="arrow" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+          </a>
+          <a class="btn-outline" href="#what-it-does">See what's inside ↓</a>
+        </div>
+        <div class="signature">
+          <img class="sig-photo" src="prada.jpg" alt="Prada Jones" />
+          <div class="sig-quote">
+            <p>"This is the exact audit I run on every K1 mentee on <em>Day 1</em> — before we ever look at a property. I put my whole method in a tool. Run it on yourself for $27."</p>
+            <div class="sig-line">
+              <span class="who">— Prada Jones</span>
+              <span class="bona">Founder, K1 Investors · Closed deals in Philly, Atlanta, Buffalo, Memphis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phone gauge -->
+      <div class="phone-stage">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="app-header">
+              <span>K1 · Funding Score</span>
+              <span class="badge">Live</span>
+            </div>
+            <div class="gauge-wrap">
+              <svg width="240" height="240" viewBox="0 0 240 240">
+                <defs>
+                  <linearGradient id="arc" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#C42026"/>
+                    <stop offset="100%" stop-color="#FF3B3B"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="120" cy="120" r="100" fill="none" stroke="#1c1c1c" stroke-width="14"/>
+                <circle cx="120" cy="120" r="100" fill="none" stroke="url(#arc)" stroke-width="14"
+                        stroke-dasharray="628" stroke-dashoffset="82"
+                        stroke-linecap="round"
+                        transform="rotate(-90 120 120)"/>
+                <!-- Tick marks -->
+                <g stroke="#2a2a2a" stroke-width="2">
+                  <line x1="120" y1="14" x2="120" y2="22"/>
+                  <line x1="120" y1="218" x2="120" y2="226"/>
+                  <line x1="14" y1="120" x2="22" y2="120"/>
+                  <line x1="218" y1="120" x2="226" y2="120"/>
+                </g>
+              </svg>
+              <div class="gauge-num">
+                <span class="big">87</span>
+                <span class="denom">/ 100</span>
+              </div>
+            </div>
+            <div class="tier-pill">Active Tier</div>
+
+            <div class="breakdown">
+              <div class="row-item">
+                <span class="lbl">Credit</span>
+                <span class="val">26/30</span>
+              </div>
+              <div class="row-item weak">
+                <span class="lbl">Business Setup</span>
+                <span class="val">18/25</span>
+              </div>
+              <div class="row-item">
+                <span class="lbl">Banking</span>
+                <span class="val">17/20</span>
+              </div>
+              <div class="row-item">
+                <span class="lbl">Deal-Ability</span>
+                <span class="val">26/25</span>
+              </div>
+            </div>
+            <div class="scroll-hint">Next: 3 moves →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PAIN ============ -->
+<section class="pain">
+  <div class="container">
+    <div class="head">
+      <div class="head-left">
+        <span class="eyebrow">Stop running blind plays</span>
+        <h2>Most people <span class="red">guess.</span><br/>You'll <span class="red">know.</span></h2>
+      </div>
+      <div class="legend">Real members.<br/>Verbatim from inside K1.<br/>Not stock photos.</div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <span class="glyph">"</span>
+        <blockquote>I just got approved for 50k from Chase. If you are still working through the process don't give up. Setbacks will happen.</blockquote>
+        <cite><span class="who">— Daniel M.</span> &nbsp;·&nbsp; K1</cite>
+      </div>
+      <div class="card">
+        <span class="glyph">"</span>
+        <blockquote>Three years trying to fix my credit. 5 months in the group, my credit went from 500 to almost 700.</blockquote>
+        <cite><span class="who">— Kimberly G.</span> &nbsp;·&nbsp; K1</cite>
+      </div>
+      <div class="card">
+        <span class="glyph">"</span>
+        <blockquote>Tired of running on the hamster wheel — working harder but not getting free.</blockquote>
+        <cite><span class="who">— IG follower</span> &nbsp;·&nbsp; Comment on @pradajones</cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT IT DOES ============ -->
+<section class="tool" id="what-it-does">
+  <div class="container">
+    <div class="head">
+      <span class="eyebrow">No guessing · No gatekeeping</span>
+      <h2>3 documents in. <span style="color:var(--red)">1 number out.</span><br/>Your next 3 moves.</h2>
+      <div class="meter">
+        <div class="step"><span class="n">12</span> Q</div>
+        <div class="sep">→</div>
+        <div class="step"><span class="n">1</span> Score</div>
+        <div class="sep">→</div>
+        <div class="step"><span class="n">3</span> Moves</div>
+        <div class="sep">→</div>
+        <div class="step"><span class="n">30</span> Day plan</div>
+      </div>
+    </div>
+
+    <div class="grid-2x2">
+
+      <div class="block">
+        <span class="num">01</span>
+        <div class="icon-art">
+          <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="6" width="32" height="40" rx="2" fill="#1a1a1a"/>
+            <line x1="14" y1="14" x2="34" y2="14"/>
+            <line x1="14" y1="20" x2="30" y2="20"/>
+            <line x1="14" y1="26" x2="26" y2="26"/>
+            <rect x="14" y="32" width="20" height="8" fill="rgba(196,32,38,0.18)" stroke="#C42026"/>
+            <text x="24" y="38" font-family="Anton" font-size="7" fill="#C42026" text-anchor="middle" stroke="none">FICO</text>
+            <circle cx="42" cy="40" r="9" fill="#0A0A0A" stroke="#C42026" stroke-width="2"/>
+            <line x1="48" y1="46" x2="52" y2="50" stroke="#C42026" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <h3>Credit Report Forensics</h3>
+        <p>We read <strong style="color:#fff">47 data points</strong> straight off your report — FICO band, per-tradeline utilization, hard-inquiry density, account-age weighting, derogatory severity, and the 12 signals banks see that you can't.</p>
+        <div class="weight">Replaces a <strong>$500</strong> credit consultation</div>
+      </div>
+
+      <div class="block">
+        <span class="num">02</span>
+        <div class="icon-art">
+          <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="8" width="36" height="40" rx="2" fill="#1a1a1a"/>
+            <line x1="12" y1="16" x2="32" y2="16"/>
+            <line x1="12" y1="22" x2="28" y2="22"/>
+            <rect x="12" y="28" width="24" height="14" rx="1" fill="#0A0A0A" stroke="#C42026" stroke-width="1.5"/>
+            <polyline points="14,40 18,34 22,38 26,30 30,36 34,32" stroke="#C42026" stroke-width="2" fill="none"/>
+            <circle cx="30" cy="36" r="1.5" fill="#C42026" stroke="none"/>
+            <path d="M44 22 L52 22 M44 28 L52 28 M44 34 L52 34" stroke="#666" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <h3>Bank Statement Analysis</h3>
+        <p>Three months parsed <strong style="color:#fff">line by line</strong>. Average daily balance trend, deposit cadence consistency, non-essential outflow ratio, banker-favored signal density — the patterns underwriters scan for in under 90 seconds.</p>
+        <div class="weight">Replaces a <strong>$750</strong> CPA review</div>
+      </div>
+
+      <div class="block">
+        <span class="num">03</span>
+        <div class="icon-art">
+          <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="14" width="34" height="32" fill="#1a1a1a"/>
+            <line x1="8" y1="14" x2="42" y2="14"/>
+            <polygon points="8,14 25,4 42,14" fill="#0A0A0A"/>
+            <line x1="16" y1="22" x2="20" y2="22"/>
+            <line x1="24" y1="22" x2="28" y2="22"/>
+            <line x1="32" y1="22" x2="36" y2="22"/>
+            <line x1="16" y1="30" x2="20" y2="30"/>
+            <line x1="24" y1="30" x2="28" y2="30"/>
+            <line x1="32" y1="30" x2="36" y2="30"/>
+            <rect x="20" y="36" width="10" height="10" fill="#C42026" stroke="none"/>
+            <path d="M22 41 L24.5 43.5 L29 39" stroke="#fff" stroke-width="2" fill="none"/>
+            <circle cx="46" cy="20" r="5" fill="#0A0A0A" stroke="#C42026" stroke-width="2"/>
+            <text x="46" y="23" font-family="Anton" font-size="5.5" fill="#C42026" text-anchor="middle" stroke="none">D&amp;B</text>
+          </svg>
+        </div>
+        <h3>Business Entity Audit</h3>
+        <p>We cross-reference your entity, EIN, business bank, and business address against <strong style="color:#fff">D&amp;B Paydex, Experian Business, and Equifax SBFE</strong>. You'll see exactly how invisible you are to lenders — and which 3 bureau listings unlock your next $30K credit line.</p>
+        <div class="weight">Replaces a <strong>$1,500</strong> business-credit consultant</div>
+      </div>
+
+      <div class="block">
+        <span class="num">04</span>
+        <div class="icon-art">
+          <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="28" cy="28" r="20" fill="#0A0A0A" stroke="#1a1a1a" stroke-width="2"/>
+            <circle cx="28" cy="28" r="14" fill="none" stroke="#2a2a2a" stroke-width="1.5"/>
+            <circle cx="28" cy="28" r="8" fill="none" stroke="#2a2a2a" stroke-width="1.2"/>
+            <path d="M28 8 A 20 20 0 0 1 46 22" stroke="#C42026" stroke-width="3.5" fill="none"/>
+            <line x1="28" y1="28" x2="40" y2="16" stroke="#C42026" stroke-width="2"/>
+            <polygon points="40,16 36,16 40,20" fill="#C42026"/>
+            <text x="28" y="32" font-family="Anton" font-size="11" fill="#fff" text-anchor="middle" stroke="none">87</text>
+          </svg>
+        </div>
+        <h3>Funding Band + Deal Math</h3>
+        <p>Your inputs become a funding band cross-referenced against <strong style="color:#fff">23 lender criteria</strong>. That band × your liquid capital = the max deal size you can close today. Then a personalized 30-day plan that walks you from your number to your next number.</p>
+        <div class="weight">Replaces a <strong>$500</strong> broker consultation</div>
+      </div>
+
+    </div>
+
+    <div class="stack-total">
+      <div class="lbl">Total expert work this replaces</div>
+      <div class="vs">
+        <span class="strike">$3,250</span>
+        <span class="now">$27</span>
+      </div>
+      <div class="meta">Today only · runs in 60 seconds · no broker calls, no $5K "audits"</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VOICE / PULL QUOTE ============ -->
+<section class="voice">
+  <div class="container">
+    <div class="wrap">
+      <span class="voice-eyebrow">From the founder</span>
+      <div class="open-q">"</div>
+      <blockquote>
+        Lock in. Learn how to <span class="accent">leverage your Credit.</span> Get the bank to <span class="accent">Fund you.</span> Grab your <span class="accent">first investment property.</span> Let's Get Active.
+      </blockquote>
+      <div class="attrib">
+        <img class="avatar" src="prada.jpg" alt="Prada Jones" />
+        <div class="who-line">
+          <div class="name">Prada Jones</div>
+          <div class="role">Founder · K1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="wins" id="testimonials">
+  <div class="container">
+    <div class="head">
+      <div class="head-left">
+        <span class="eyebrow">Receipts · Real closings</span>
+        <h2>Inside K1, the <span class="red">deals close.</span></h2>
+      </div>
+      <div class="stat">
+        <div class="big">341K</div>
+        <div class="lbl">Top reel · @pradajones</div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="ribbon">Deal Closed</div>
+        <div class="header-row">
+          <div class="photo photo-text">WA</div>
+          <div class="who-block">
+            <div class="who">William Aporih</div>
+            <div class="where">New York → Philadelphia</div>
+          </div>
+        </div>
+        <div class="body">
+          <p>"Completed his first rehab in Philadelphia. Full gut project. Construction completed and listed 90 days from purchase."</p>
+        </div>
+        <div class="deal">
+          <div class="col"><span class="lbl">Buy</span><span class="val">$125K</span></div>
+          <div class="col"><span class="lbl">Rehab</span><span class="val">$80K</span></div>
+          <div class="col"><span class="lbl">ARV</span><span class="val up">$285K</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ribbon">Deal Closed</div>
+        <div class="header-row">
+          <img class="photo" src="testimonials/terencia.jpg" alt="Terencia Lipford" />
+          <div class="who-block">
+            <div class="who">Terencia Lipford</div>
+            <div class="where">Seaford, DE</div>
+          </div>
+        </div>
+        <div class="body">
+          <p>"Prada just closed on my Philly investment property 2 days ago. So happy with the win! Thank you Prada and the K1 Team! On to the next one."</p>
+        </div>
+        <div class="deal">
+          <div class="col"><span class="lbl">Property</span><span class="val">Closed</span></div>
+          <div class="col"><span class="lbl">Time</span><span class="val">48 hrs</span></div>
+          <div class="col"><span class="lbl">Status</span><span class="val up">Active</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ribbon">Deal Closed</div>
+        <div class="header-row">
+          <img class="photo" src="testimonials/willie.jpg" alt="Willie Harden" />
+          <div class="who-block">
+            <div class="who">Willie Harden</div>
+            <div class="where">Buffalo, NY</div>
+          </div>
+        </div>
+        <div class="body">
+          <p>"Closed on a two-family in Buffalo. The community has shown me how to leverage my credit to do deals I couldn't do before. Getting active."</p>
+        </div>
+        <div class="deal">
+          <div class="col"><span class="lbl">Buy</span><span class="val">$100K</span></div>
+          <div class="col"><span class="lbl">Rehab</span><span class="val">$45K</span></div>
+          <div class="col"><span class="lbl">ARV</span><span class="val up">$225K</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="wrap">
+      <span class="eyebrow">One Purchase · Three Audits</span>
+      <h2>1 purchase. 3 audits. <span style="color:var(--red)">12 months.</span></h2>
+      <p class="sub">Run it now. Run it again after credit repair. Run it before you apply for funding. The exact first thing K1 mentees do — without the mentorship price.</p>
+    </div>
+    <div class="price-card">
+      <div class="price-flag">3 Audits · 12 Months</div>
+      <div class="name">K1 · The Funding Score</div>
+      <div class="title">Your number,<br/><span class="red">tracked across 12 months.</span></div>
+
+      <div class="price-row">
+        <span class="currency">$</span>
+        <span class="amount">27</span>
+        <div class="terms">
+          <span class="one-time"><strong>One-time</strong><br/>3 audits · 12 mo<br/>USD</span>
+        </div>
+      </div>
+
+      <ul class="bullets">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Credit report forensics (47 data points)</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Bank-statement line-by-line analysis</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Business entity audit (D&amp;B, Experian Biz, SBFE)</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Your funding band + max deal size</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>3 audits · re-run anytime in 12 months</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Personalized 30-day plan after every run</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Downloadable PDF report each run</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>7-day refund · no questions asked</li>
+      </ul>
+
+      <div class="cta-row">
+        <a class="btn-primary" href="#">
+          Yes — Get My Funding Score · $27
+          <svg class="arrow" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+        </a>
+      </div>
+      <div class="below"><strong>Instant tool access.</strong> Download your personalized report when the analysis finishes. <strong>7-day money-back guarantee.</strong></div>
+
+      <div class="upgrade-hint">
+        <div class="lbl">Need more than 3 audits?</div>
+        <div class="copy">Join the <strong>K1 community on Skool ($49/mo)</strong> for unlimited audits + the live calls, the deal-finding network, and the Done-For-You Credit Repair team intro. Skip the front-end if you're already ready to lock in.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="head">
+      <span class="eyebrow">Real Questions</span>
+      <h2>Things people ask before <span style="color:var(--red)">locking in.</span></h2>
+    </div>
+    <div class="list">
+
+      <div class="item open">
+        <div class="q">
+          <span class="text">Why 3 audits — and what happens when I use them up?</span>
+          <span class="toggle">−</span>
+        </div>
+        <div class="a">
+          Three is the natural cadence: audit once now (baseline), again after you fix 1–2 things (60 days), and one more right before you apply for funding. That's the same rhythm K1 mentees run. When you've used all 3 — or when you want unlimited reruns — you upgrade to the K1 community on Skool ($49/mo). That unlocks unlimited audits, the live NIGHT SKOOL calls, and a warm intro to the Done-For-You Credit Repair team.
+        </div>
+      </div>
+
+      <div class="item open">
+        <div class="q">
+          <span class="text">What if my credit isn't great yet?</span>
+          <span class="toggle">−</span>
+        </div>
+        <div class="a">
+          That's exactly who this is built for. The lower your score today, the more useful the audit — it pinpoints the 2–3 fastest moves to lift you into the next funding band. If your audit reveals serious damage, your tier output will route you toward K1's Done-For-You Credit Repair team. No score is "too low" to start.
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="q">
+          <span class="text">How is this different from the K1 community on Skool?</span>
+          <span class="toggle">+</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="q">
+          <span class="text">How long does the analysis take?</span>
+          <span class="toggle">+</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="q">
+          <span class="text">Is my credit report data secure?</span>
+          <span class="toggle">+</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="q">
+          <span class="text">Is this just for real estate investors?</span>
+          <span class="toggle">+</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="q">
+          <span class="text">What's your refund policy?</span>
+          <span class="toggle">+</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="q">
+          <span class="text">What happens right after I get my score?</span>
+          <span class="toggle">+</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="final">
+  <div class="container">
+    <div class="wrap">
+      <span class="eyebrow">No more guessing</span>
+      <h2>
+        <span class="word">Click.</span>
+        <span class="word dot">·</span>
+        <span class="word">Fill it.</span>
+        <span class="word dot">·</span>
+        <span class="word">Know your number.</span>
+        <span class="word dot">·</span>
+        <span class="word">Lock in.</span>
+      </h2>
+      <p class="final-sub">You shouldn't have to depend on a broker to get funded. You should know how to fund yourself.</p>
+      <a class="btn-primary" href="#">
+        Yes — Get My Funding Score · $27
+        <svg class="arrow" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+      </a>
+      <div class="micro">3 audits · 12 months · Let's Get Active · #LGA</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="row">
+      <a class="k1-mark" href="#">
+        <img class="k1-logo" src="k1-logo.jpeg" alt="K1" />
+        <div class="lockup">
+          <span class="word">K1 Investors</span>
+          <span class="sub">by Prada Jones</span>
+        </div>
+      </a>
+      <div class="links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+        <a href="#">@pradajones</a>
+      </div>
+      <div class="copy">© 2026 Prada Jones · K1</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
