@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The Funding Score — Tool Preview · K1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --bg-elev: #141414;
+    --bg-card: #1a1a1a;
+    --border: rgba(255,255,255,0.08);
+    --border-hot: rgba(196,32,38,0.45);
+    --red: #C42026;
+    --red-dim: #8B0000;
+    --red-glow: rgba(196,32,38,0.35);
+    --white: #ffffff;
+    --muted: #888888;
+    --muted-2: #555555;
+    --font-display: 'Anton', 'Inter', sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+  }
+  *,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--white); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+  body {
+    background-image:
+      radial-gradient(ellipse 1200px 600px at 20% -10%, rgba(196,32,38,0.10), transparent 60%),
+      radial-gradient(ellipse 800px 500px at 90% 70%, rgba(196,32,38,0.06), transparent 60%),
+      linear-gradient(180deg, #0a0a0a, #050505 100%);
+    background-attachment: fixed;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.04 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 0;
+    mix-blend-mode: overlay;
+  }
+  main, header, footer, section { position: relative; z-index: 2; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+
+  /* ====== TOP STRIP (preview meta — for reviewer context, not part of real product) ====== */
+  .preview-strip {
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(10px);
+  }
+  .preview-strip .row { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .strip-mark { display: flex; align-items: center; gap: 12px; }
+  .strip-mark .sigil {
+    width: 28px; height: 28px; background: var(--red); display: grid; place-items: center;
+    font-family: var(--font-display); font-size: 16px; color: #fff; border-radius: 2px;
+  }
+  .strip-mark .label { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--white); }
+  .strip-mark .sub { font-size: 10px; letter-spacing: 0.24em; color: var(--muted); margin-left: 6px; text-transform: uppercase; }
+  .strip-meta { font-size: 10px; letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+  .strip-meta .dot { display: inline-block; width: 6px; height: 6px; background: #2ecc71; border-radius: 50%; margin-right: 8px; vertical-align: middle; box-shadow: 0 0 0 3px rgba(46,204,113,0.18); }
+
+  /* ====== SECTION HEADER (mock-only labels above each tool screen) ====== */
+  .frame-section { padding: 70px 0 30px; }
+  .frame-section .heading {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .frame-section .heading .eyebrow {
+    display: inline-block;
+    background: rgba(196,32,38,0.10);
+    color: var(--red);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border: 1px solid rgba(196,32,38,0.35);
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .frame-section .heading h2 {
+    font-family: var(--font-display);
+    font-size: 36px;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .frame-section .heading .sub {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ====== TOOL FRAME — the "app window" wrapper ====== */
+  .app-frame {
+    background: linear-gradient(180deg, #131313 0%, #0a0a0a 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow:
+      0 60px 80px -30px rgba(0,0,0,0.6),
+      0 0 80px -30px rgba(196,32,38,0.25),
+      inset 0 1px 0 rgba(255,255,255,0.04);
+    overflow: hidden;
+    position: relative;
+  }
+  .app-chrome {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .app-chrome .dots { display: flex; gap: 8px; }
+  .app-chrome .dots span { width: 11px; height: 11px; border-radius: 50%; background: #2a2a2a; }
+  .app-chrome .dots span:first-child { background: #3a3a3a; }
+  .app-chrome .url {
+    flex: 1;
+    margin: 0 18px;
+    text-align: center;
+    background: rgba(255,255,255,0.04);
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    font-family: ui-monospace, "SF Mono", monospace;
+  }
+  .app-chrome .url .lock { color: var(--red); margin-right: 6px; }
+  .app-chrome .right { font-size: 10px; color: var(--muted-2); letter-spacing: 0.2em; text-transform: uppercase; }
+
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 36px;
+    border-bottom: 1px solid var(--border);
+  }
+  .app-header .k1 { display: flex; align-items: center; gap: 12px; }
+  .app-header .k1 .sig { width: 32px; height: 32px; background: var(--red); display: grid; place-items: center; font-family: var(--font-display); font-size: 18px; color: #fff; border-radius: 2px; }
+  .app-header .k1 .name { font-weight: 800; font-size: 14px; }
+  .app-header .k1 .sub { font-size: 10px; color: var(--muted); letter-spacing: 0.24em; text-transform: uppercase; font-weight: 600; }
+  .app-header .session {
+    font-size: 10px; color: var(--muted); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600;
+  }
+  .app-header .session .me { color: var(--white); }
+
+  /* ============================================
+     SCREEN 1 — Question mid-flow (3 of 12)
+     ============================================ */
+  .screen-quiz { padding: 0; }
+  .quiz-top {
+    padding: 22px 36px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 30px;
+  }
+  .quiz-top .sec-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--red);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase;
+  }
+  .quiz-top .sec-tag::before {
+    content: ''; width: 22px; height: 2px; background: var(--red);
+  }
+  .quiz-top .step {
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--white);
+    letter-spacing: 0;
+  }
+  .quiz-top .step .of { color: var(--muted); font-size: 14px; }
+  .progress {
+    margin: 16px 36px 0;
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress .bar { height: 100%; width: 25%; background: linear-gradient(90deg, var(--red), #ff3b3b); border-radius: 999px; box-shadow: 0 0 12px rgba(196,32,38,0.5); }
+  .quiz-body { padding: 60px 80px 30px; }
+  .quiz-body .num-mega {
+    font-family: var(--font-display);
+    color: var(--red);
+    font-size: 96px;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    opacity: 0.18;
+    position: absolute;
+    margin-top: -34px; margin-left: -30px;
+  }
+  .quiz-body h2.q {
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 720px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .quiz-body .helper { font-size: 14px; color: var(--muted); margin-bottom: 38px; max-width: 600px; line-height: 1.6; }
+  .quiz-options { display: flex; flex-direction: column; gap: 12px; }
+  .opt {
+    display: flex; align-items: center; gap: 18px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    padding: 18px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opt:hover { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.035); }
+  .opt .check {
+    width: 22px; height: 22px;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .opt.selected { border-color: var(--red); background: rgba(196,32,38,0.07); }
+  .opt.selected .check { border-color: var(--red); background: var(--red); }
+  .opt.selected .check::after { content: ''; width: 8px; height: 8px; background: #fff; border-radius: 50%; }
+  .opt .label { font-size: 16px; font-weight: 600; color: var(--white); flex: 1; }
+  .opt .meta { font-size: 11px; color: var(--muted); letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; }
+  .opt.selected .meta { color: var(--red); }
+
+  .quiz-foot {
+    padding: 32px 80px 36px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+  }
+  .quiz-foot .helper-mini { font-size: 11px; color: var(--muted-2); letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; }
+  .quiz-foot .nav { display: flex; gap: 14px; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 14px 22px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .btn-ghost:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
+  .btn-go {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    padding: 14px 28px;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px var(--red), 0 8px 24px -8px var(--red-glow);
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+
+  /* Mini sidebar — section nav */
+  .quiz-split { display: grid; grid-template-columns: 220px 1fr; }
+  .quiz-side {
+    background: rgba(0,0,0,0.25);
+    border-right: 1px solid var(--border);
+    padding: 36px 24px;
+  }
+  .quiz-side .head { font-size: 10px; color: var(--muted-2); letter-spacing: 0.26em; text-transform: uppercase; font-weight: 700; margin-bottom: 22px; }
+  .quiz-side .item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 12px;
+    margin-bottom: 4px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+  }
+  .quiz-side .item.done { color: rgba(255,255,255,0.85); }
+  .quiz-side .item.active { background: rgba(196,32,38,0.10); color: #fff; border-left: 2px solid var(--red); padding-left: 10px; }
+  .quiz-side .item .num {
+    width: 22px; height: 22px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 10px;
+    font-family: var(--font-display);
+    flex-shrink: 0;
+  }
+  .quiz-side .item.done .num { background: rgba(255,255,255,0.9); color: #000; border-color: rgba(255,255,255,0.9); }
+  .quiz-side .item.active .num { background: var(--red); color: #fff; border-color: var(--red); }
+  .quiz-side .item .pts { margin-left: auto; font-size: 10px; color: var(--muted-2); letter-spacing: 0.12em; }
+
+  /* ============================================
+     SCREEN 2 — Results
+     ============================================ */
+  .results { padding: 36px 36px 36px; }
+  .res-top {
+    display: grid; grid-template-columns: 340px 1fr; gap: 40px;
+    align-items: center;
+  }
+  .gauge-card {
+    background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(196,32,38,0.16), transparent 60%);
+    border: 1px solid var(--border-hot);
+    border-radius: 10px;
+    padding: 28px;
+    position: relative;
+    text-align: center;
+  }
+  .gauge-card .hi { font-size: 11px; color: var(--red); letter-spacing: 0.26em; text-transform: uppercase; font-weight: 800; margin-bottom: 4px; }
+  .gauge-card .gauge { position: relative; margin: 6px auto 12px; width: 260px; height: 260px; }
+  .gauge-card .gauge-num {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .gauge-card .gauge-num .big { font-family: var(--font-display); font-size: 104px; line-height: 0.85; color: #fff; letter-spacing: -0.02em; }
+  .gauge-card .gauge-num .denom { color: var(--muted); font-size: 14px; letter-spacing: 0.22em; font-weight: 700; }
+  .gauge-card .tier {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(196,32,38,0.14);
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.26em; text-transform: uppercase;
+  }
+  .gauge-card .tier::before { content: ''; width: 6px; height: 6px; background: var(--red); border-radius: 50%; box-shadow: 0 0 0 3px rgba(196,32,38,0.25); }
+  .gauge-card .sub { margin-top: 16px; font-size: 11px; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; }
+
+  .res-headline { }
+  .res-headline .eyebrow { display: inline-block; color: var(--red); font-size: 11px; font-weight: 800; letter-spacing: 0.28em; text-transform: uppercase; margin-bottom: 14px; }
+  .res-headline h1 {
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  .res-headline h1 .red { color: var(--red); }
+  .res-headline p { color: rgba(255,255,255,0.7); font-size: 15px; max-width: 480px; line-height: 1.6; }
+  .res-headline .meta { margin-top: 22px; display: flex; gap: 28px; }
+  .res-headline .meta .m { display: flex; flex-direction: column; }
+  .res-headline .meta .m .lbl { font-size: 10px; color: var(--muted); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; }
+  .res-headline .meta .m .val { font-family: var(--font-display); font-size: 26px; color: #fff; margin-top: 4px; }
+  .res-headline .meta .m .val.red { color: var(--red); }
+
+  .breakdown-grid {
+    margin-top: 32px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  }
+  .b-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 18px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .b-card .lbl { font-size: 10px; color: var(--muted); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; margin-bottom: 12px; }
+  .b-card .num-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
+  .b-card .v { font-family: var(--font-display); font-size: 36px; color: #fff; line-height: 0.9; }
+  .b-card .denom { color: var(--muted); font-size: 13px; font-weight: 700; }
+  .b-card .meter { height: 4px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
+  .b-card .meter .fill { height: 100%; background: var(--red); border-radius: 999px; }
+  .b-card.weak .meter .fill { background: linear-gradient(90deg, #C42026 0%, #ff5b5b 100%); }
+  .b-card.weak .badge { color: var(--red); }
+  .b-card .badge { margin-top: 10px; font-size: 9px; color: #2ecc71; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 800; }
+
+  .next-moves {
+    margin-top: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px 32px;
+  }
+  .next-moves .head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px;
+  }
+  .next-moves .head .title {
+    font-size: 13px; color: var(--red); letter-spacing: 0.26em; text-transform: uppercase; font-weight: 800;
+  }
+  .next-moves .head .title::before { content: '→ '; }
+  .next-moves .head .sent { font-size: 10px; color: var(--muted); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; }
+  .next-moves .head .sent .ok { color: #2ecc71; }
+  .moves-list {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  }
+  .move {
+    border-left: 2px solid var(--red);
+    padding: 6px 16px 6px 18px;
+  }
+  .move .step { font-size: 10px; color: var(--muted); letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+  .move .h { font-weight: 800; font-size: 15px; line-height: 1.3; margin-bottom: 8px; color: #fff; }
+  .move .body { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+  .move .tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 9.5px;
+    color: var(--red);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 800;
+    padding: 4px 8px;
+    border: 1px solid rgba(196,32,38,0.4);
+    border-radius: 2px;
+  }
+
+  .res-foot {
+    margin-top: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, rgba(196,32,38,0.10), rgba(196,32,38,0.02));
+    border: 1px solid rgba(196,32,38,0.30);
+    border-radius: 10px;
+    padding: 22px 28px;
+  }
+  .res-foot .left { display: flex; align-items: center; gap: 16px; }
+  .res-foot .left .icon { width: 38px; height: 38px; background: rgba(196,32,38,0.15); border: 1px solid var(--red); color: var(--red); display: grid; place-items: center; border-radius: 50%; }
+  .res-foot .left .h { font-size: 14px; font-weight: 800; color: #fff; }
+  .res-foot .left .body { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  .btn-final {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    padding: 14px 26px;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px var(--red);
+  }
+
+  /* ============================================
+     SCREEN 3 — Email preview (Resend delivery)
+     ============================================ */
+  .email-wrap { padding: 30px 36px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+  .email-meta { padding: 20px 6px; }
+  .email-meta .eyebrow { display: inline-block; color: var(--red); font-size: 11px; font-weight: 800; letter-spacing: 0.28em; text-transform: uppercase; margin-bottom: 16px; }
+  .email-meta h3 { font-size: 30px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 14px; }
+  .email-meta p { color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.6; }
+  .email-meta ul { margin-top: 22px; list-style: none; }
+  .email-meta ul li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.78); margin-bottom: 10px; }
+  .email-meta ul li::before { content: '→'; color: var(--red); font-weight: 800; }
+  .email-card {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    color: #1a1a1a;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.7);
+  }
+  .email-card .e-top { padding: 14px 20px; border-bottom: 1px solid #eaeaea; display: flex; justify-content: space-between; align-items: center; }
+  .email-card .e-from { display: flex; align-items: center; gap: 10px; }
+  .email-card .e-from .av { width: 30px; height: 30px; background: var(--red); border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 14px; color: #fff; }
+  .email-card .e-from .name { font-size: 12px; font-weight: 700; }
+  .email-card .e-from .addr { font-size: 11px; color: #888; }
+  .email-card .e-time { font-size: 11px; color: #aaa; }
+  .email-card .e-subject { padding: 16px 20px 6px; font-weight: 800; font-size: 15px; }
+  .email-card .e-preview { padding: 0 20px 12px; font-size: 12px; color: #555; }
+  .email-card .e-body { background: #0A0A0A; color: #fff; padding: 26px 22px; border-top: 1px solid #eaeaea; }
+  .email-card .e-body h1 { font-family: var(--font-body); color: var(--red); font-size: 22px; font-weight: 900; margin-bottom: 12px; }
+  .email-card .e-body .row { display: flex; gap: 14px; align-items: center; margin: 18px 0; padding: 14px; background: rgba(255,255,255,0.04); border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); }
+  .email-card .e-body .row .num { font-family: var(--font-display); color: var(--red); font-size: 36px; line-height: 0.9; }
+  .email-card .e-body .row .meta { font-size: 11px; color: #aaa; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; }
+  .email-card .e-body .row .v { font-size: 13px; font-weight: 700; color: #fff; margin-top: 2px; }
+  .email-card .e-body p { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.55; margin: 10px 0; }
+  .email-card .e-body .cta-btn { display: inline-block; margin-top: 12px; background: var(--red); color: #fff; padding: 12px 22px; font-weight: 800; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; border-radius: 2px; }
+  .email-card .e-body .signoff { color: #fff; font-weight: 800; margin-top: 18px; font-size: 14px; }
+
+  /* ============================================
+     ARCHITECTURE STRIP at bottom
+     ============================================ */
+  .arch {
+    padding: 90px 0 100px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,0,0,0.4);
+  }
+  .arch .head { text-align: center; margin-bottom: 50px; }
+  .arch .head .eyebrow { display: inline-block; background: rgba(196,32,38,0.10); border: 1px solid rgba(196,32,38,0.35); color: var(--red); font-size: 10px; font-weight: 800; letter-spacing: 0.28em; text-transform: uppercase; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px; }
+  .arch .head h2 { font-family: var(--font-display); font-size: 36px; text-transform: uppercase; letter-spacing: -0.005em; }
+  .flow {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch;
+  }
+  .flow .node {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 18px;
+    text-align: center;
+    position: relative;
+  }
+  .flow .node::after {
+    content: '→';
+    position: absolute;
+    top: 50%; right: -18px;
+    transform: translateY(-50%);
+    color: var(--red);
+    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: 22px;
+  }
+  .flow .node:last-child::after { display: none; }
+  .flow .node .n { font-family: var(--font-display); color: var(--red); font-size: 18px; }
+  .flow .node .h { font-weight: 800; font-size: 14px; margin-top: 6px; }
+  .flow .node .sub { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- Top strip — preview meta for reviewer context -->
+<div class="preview-strip">
+  <div class="container">
+    <div class="row">
+      <div class="strip-mark">
+        <div class="sigil">K1</div>
+        <span class="label">The Funding Score</span>
+        <span class="sub">Tool Mockup</span>
+      </div>
+      <div class="strip-meta"><span class="dot"></span>Live web app · not a PDF</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== SCREEN 1 ====================== -->
+<section class="frame-section">
+  <div class="container">
+    <div class="heading">
+      <div class="eyebrow">Screen 1 — In-Tool · Question 3 of 12</div>
+      <h2>The Audit · Step-by-step</h2>
+      <div class="sub">Buyer fills the tool right in the browser. Auto-saves between questions.</div>
+    </div>
+
+    <div class="app-frame">
+      <div class="app-chrome">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="url"><span class="lock">●</span>prada-jones.upfrontops.cloud/score?session=k1_ax9q2…</div>
+        <div class="right">Authenticated · Active</div>
+      </div>
+
+      <div class="app-header">
+        <div class="k1">
+          <div class="sig">K1</div>
+          <div>
+            <div class="name">The Funding Score</div>
+            <div class="sub">K1 Investors Group</div>
+          </div>
+        </div>
+        <div class="session">Session <span class="me">marcus@gmail.com</span> · auto-saved 2s ago</div>
+      </div>
+
+      <div class="screen-quiz">
+        <div class="quiz-split">
+
+          <aside class="quiz-side">
+            <div class="head">Sections</div>
+            <div class="item done"><div class="num">1</div>Credit Profile<span class="pts">26/30</span></div>
+            <div class="item done"><div class="num">2</div>Business Setup<span class="pts">18/25</span></div>
+            <div class="item active"><div class="num">3</div>Banking Footprint<span class="pts">…</span></div>
+            <div class="item"><div class="num">4</div>Deal-Ability<span class="pts">—</span></div>
+          </aside>
+
+          <div>
+            <div class="quiz-top">
+              <span class="sec-tag">Banking Footprint · 20 pts</span>
+              <div class="step">07<span class="of"> / 12</span></div>
+            </div>
+            <div class="progress"><div class="bar" style="width:58%"></div></div>
+
+            <div class="quiz-body">
+              <div class="num-mega">07</div>
+              <h2 class="q">How long has your <em style="color:var(--red);font-style:normal">oldest business deposit account</em> been open?</h2>
+              <div class="helper">We're scoring how the banks see your "track record". Account age is one of the few signals that can't be faked — it's pure time.</div>
+
+              <div class="quiz-options">
+                <div class="opt">
+                  <div class="check"></div>
+                  <div class="label">2+ years</div>
+                  <div class="meta">+8 pts</div>
+                </div>
+                <div class="opt selected">
+                  <div class="check"></div>
+                  <div class="label">1–2 years</div>
+                  <div class="meta">+5 pts</div>
+                </div>
+                <div class="opt">
+                  <div class="check"></div>
+                  <div class="label">Less than 1 year</div>
+                  <div class="meta">+2 pts</div>
+                </div>
+                <div class="opt">
+                  <div class="check"></div>
+                  <div class="label">I don't have a business deposit account</div>
+                  <div class="meta">0 pts</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="quiz-foot">
+              <div class="helper-mini">Press <strong style="color:#fff">↵ Enter</strong> to continue</div>
+              <div class="nav">
+                <button class="btn-ghost">← Back</button>
+                <button class="btn-go">Next · 08 →</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== SCREEN 2 ====================== -->
+<section class="frame-section">
+  <div class="container">
+    <div class="heading">
+      <div class="eyebrow">Screen 2 — Results · After question 12</div>
+      <h2>Your Score · Your 3 Moves</h2>
+      <div class="sub">Score computed in 200ms. Breakdown rendered. Next moves shown. Email already sent.</div>
+    </div>
+
+    <div class="app-frame">
+      <div class="app-chrome">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="url"><span class="lock">●</span>prada-jones.upfrontops.cloud/score/results?session=k1_ax9q2…</div>
+        <div class="right">Score generated · 2:14 PM</div>
+      </div>
+
+      <div class="results">
+
+        <div class="res-top">
+          <div class="gauge-card">
+            <div class="hi">Your Funding Score</div>
+            <div class="gauge">
+              <svg width="260" height="260" viewBox="0 0 260 260">
+                <defs>
+                  <linearGradient id="arc2" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#C42026"/>
+                    <stop offset="100%" stop-color="#FF3B3B"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="130" cy="130" r="108" fill="none" stroke="#1c1c1c" stroke-width="14"/>
+                <circle cx="130" cy="130" r="108" fill="none" stroke="url(#arc2)" stroke-width="14"
+                        stroke-dasharray="678" stroke-dashoffset="88"
+                        stroke-linecap="round"
+                        transform="rotate(-90 130 130)"/>
+                <g stroke="#2a2a2a" stroke-width="2">
+                  <line x1="130" y1="14" x2="130" y2="22"/>
+                  <line x1="130" y1="238" x2="130" y2="246"/>
+                  <line x1="14" y1="130" x2="22" y2="130"/>
+                  <line x1="238" y1="130" x2="246" y2="130"/>
+                </g>
+              </svg>
+              <div class="gauge-num">
+                <span class="big">87</span>
+                <span class="denom">/ 100</span>
+              </div>
+            </div>
+            <div class="tier">Active Tier</div>
+            <div class="sub">Top 18% of audit takers</div>
+          </div>
+
+          <div class="res-headline">
+            <span class="eyebrow">Read this first</span>
+            <h1>Peace fam — you're <span class="red">funding-ready.</span></h1>
+            <p>Banks would lend to you today, but you're leaving ~$40K on the table because your business banking footprint is dragging down an otherwise strong profile. Fix the gap below and your number jumps in 30 days.</p>
+            <div class="meta">
+              <div class="m"><span class="lbl">Est. funding band</span><span class="val red">$75K – $125K</span></div>
+              <div class="m"><span class="lbl">Deal size unlocked</span><span class="val">~$220K</span></div>
+              <div class="m"><span class="lbl">Time to upgrade</span><span class="val">30 days</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="b-card">
+            <div class="lbl">Credit Profile</div>
+            <div class="num-row"><span class="v">26</span><span class="denom">/30</span></div>
+            <div class="meter"><div class="fill" style="width:87%"></div></div>
+            <div class="badge">STRONG</div>
+          </div>
+          <div class="b-card weak">
+            <div class="lbl">Business Setup</div>
+            <div class="num-row"><span class="v">18</span><span class="denom">/25</span></div>
+            <div class="meter"><div class="fill" style="width:72%"></div></div>
+            <div class="badge">FIX FIRST</div>
+          </div>
+          <div class="b-card">
+            <div class="lbl">Banking</div>
+            <div class="num-row"><span class="v">17</span><span class="denom">/20</span></div>
+            <div class="meter"><div class="fill" style="width:85%"></div></div>
+            <div class="badge">SOLID</div>
+          </div>
+          <div class="b-card">
+            <div class="lbl">Deal-Ability</div>
+            <div class="num-row"><span class="v">26</span><span class="denom">/25</span></div>
+            <div class="meter"><div class="fill" style="width:100%"></div></div>
+            <div class="badge">MAXED</div>
+          </div>
+        </div>
+
+        <div class="next-moves">
+          <div class="head">
+            <span class="title">Your 3 Next Moves</span>
+            <span class="sent"><span class="ok">✓</span> Emailed to marcus@gmail.com · 2:14 PM</span>
+          </div>
+          <div class="moves-list">
+            <div class="move">
+              <div class="step">Move 01 · This Week</div>
+              <div class="h">Add Experian Business + D&B Paydex listings to your LLC</div>
+              <div class="body">Your business is invisible to two of the three bureaus. 4 forms, $0 cost, 5 days to live. Unlocks 3 of the 8 lenders you're missing.</div>
+              <span class="tag">+5 pts est.</span>
+            </div>
+            <div class="move">
+              <div class="step">Move 02 · 14 Days</div>
+              <div class="h">Get on the calendar with a Chase business banker</div>
+              <div class="body">You have the deposit volume to qualify for a relationship. Use the script in the appendix. Walk in with a printout of this audit.</div>
+              <span class="tag">+3 pts est.</span>
+            </div>
+            <div class="move">
+              <div class="step">Move 03 · 30 Days</div>
+              <div class="h">Apply for your first business credit card (target: $30K limit)</div>
+              <div class="body">With your Move 1 + Move 2 done, Chase Ink Preferred is the play. Members of K1 report 70K average approvals.</div>
+              <span class="tag">Funding unlock</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="res-foot">
+          <div class="left">
+            <div class="icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+            </div>
+            <div>
+              <div class="h">A full PDF copy of your results was sent to marcus@gmail.com</div>
+              <div class="body">Re-take anytime in the next 90 days · Share your score with the K1 community to find accountability partners</div>
+            </div>
+          </div>
+          <button class="btn-final">Join K1 Skool — $49/mo →</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== SCREEN 3 — Email preview ====================== -->
+<section class="frame-section">
+  <div class="container">
+    <div class="heading">
+      <div class="eyebrow">Delivery — Sent via Resend the moment results render</div>
+      <h2>Results in their Inbox</h2>
+      <div class="sub">Buyer keeps their score forever. Re-reads on phone. Forwards to their accountability partner.</div>
+    </div>
+
+    <div class="app-frame">
+      <div class="email-wrap">
+        <div class="email-meta">
+          <span class="eyebrow">The email</span>
+          <h3>Voice-matched.<br/>K1-branded.<br/>Score embedded.</h3>
+          <p>The exact same score gauge from the tool gets re-rendered in the email body — buyer sees their number even before opening the link.</p>
+          <ul>
+            <li>From: <strong>Prada · K1 Investors</strong> &lt;score@upfrontops.cloud&gt;</li>
+            <li>Subject: <strong>"Peace fam — your Funding Score is 87. Here's what's broken."</strong></li>
+            <li>Personalized score + first-name salutation</li>
+            <li>3 next moves bullet-listed (matches tool screen)</li>
+            <li>Magic-link back to results · 90-day access</li>
+            <li>Soft CTA: join K1 Skool or apply for mentorship</li>
+          </ul>
+        </div>
+
+        <div class="email-card">
+          <div class="e-top">
+            <div class="e-from">
+              <div class="av">PJ</div>
+              <div>
+                <div class="name">Prada · K1 Investors</div>
+                <div class="addr">score@upfrontops.cloud</div>
+              </div>
+            </div>
+            <div class="e-time">2:14 PM · Today</div>
+          </div>
+          <div class="e-subject">Peace fam — your Funding Score is 87. Here's what's broken.</div>
+          <div class="e-preview">You scored 87/100. You're in the Active tier — top 18%. Banks would lend to you today, but…</div>
+          <div class="e-body">
+            <h1>You scored 87.</h1>
+            <p>That puts you in the <strong style="color:var(--red)">Active tier</strong>. Top 18% of audit takers. Banks would lend to you today.</p>
+            <div class="row">
+              <div class="num">87</div>
+              <div>
+                <div class="meta">Funding band unlocked</div>
+                <div class="v">$75K – $125K · ~$220K deal capacity</div>
+              </div>
+            </div>
+            <p style="font-weight:700;color:#fff;">Here's the move:</p>
+            <p>1. Add Experian Business + D&amp;B Paydex listings · this week<br/>2. Calendar with a Chase business banker · 14 days<br/>3. Apply Chase Ink Preferred ($30K target) · 30 days</p>
+            <a class="cta-btn" href="#">View Full Results →</a>
+            <div class="signoff">Let's Get Active.<br/>— Prada</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== ARCHITECTURE ====================== -->
+<section class="arch">
+  <div class="container">
+    <div class="head">
+      <div class="eyebrow">Under the hood</div>
+      <h2>The flow · Stripe → Tool → Email</h2>
+    </div>
+    <div class="flow">
+      <div class="node">
+        <div class="n">01</div>
+        <div class="h">Buy at $27</div>
+        <div class="sub">Stripe Checkout (hosted)</div>
+      </div>
+      <div class="node">
+        <div class="n">02</div>
+        <div class="h">Session token issued</div>
+        <div class="sub">Cloudflare Workers KV</div>
+      </div>
+      <div class="node">
+        <div class="n">03</div>
+        <div class="h">Tool URL emailed</div>
+        <div class="sub">Resend · magic link</div>
+      </div>
+      <div class="node">
+        <div class="n">04</div>
+        <div class="h">12-Q tool used</div>
+        <div class="sub">Astro + Vanilla JS on Pages</div>
+      </div>
+      <div class="node">
+        <div class="n">05</div>
+        <div class="h">Score + 3 moves</div>
+        <div class="sub">Page render + Resend follow-up email</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
