@@ -364,6 +364,8 @@
       radial-gradient(ellipse 600px 400px at 80% 50%, rgba(196,32,38,0.06), transparent 70%);
   }
   .pain .head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 60px; gap: 40px; }
+  .pain .head-left { max-width: 720px; }
+  .pain .head-left .eyebrow { margin-bottom: 16px; }
   .pain h2 {
     font-size: clamp(40px, 5.5vw, 64px);
     max-width: 640px;
@@ -550,6 +552,19 @@
     text-align: center;
     position: relative;
   }
+  .voice .voice-eyebrow {
+    display: inline-block;
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+    padding: 6px 16px;
+    border: 1px solid rgba(196,32,38,0.4);
+    border-radius: 999px;
+    background: rgba(196,32,38,0.08);
+  }
   .voice .open-q {
     font-family: var(--font-display);
     color: var(--red);
@@ -587,6 +602,8 @@
   /* =========================== TESTIMONIALS =========================== */
   .wins { padding: 130px 0; }
   .wins .head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 50px; gap: 30px; }
+  .wins .head-left { max-width: 720px; }
+  .wins .head-left .eyebrow { margin-bottom: 14px; }
   .wins h2 { font-size: clamp(36px, 4.6vw, 56px); }
   .wins h2 .red { color: var(--red); }
   .wins .stat { text-align: right; }
@@ -816,6 +833,14 @@
     margin: 0 8px;
   }
   .final h2 .word.dot { color: var(--red); }
+  .final .final-sub {
+    font-size: 17px;
+    color: rgba(255,255,255,0.78);
+    max-width: 640px;
+    margin: 0 auto 32px;
+    line-height: 1.55;
+    font-style: italic;
+  }
   .final .btn-primary {
     background: #fff;
     color: var(--bg);
@@ -1088,8 +1113,11 @@
 <section class="pain">
   <div class="container">
     <div class="head">
-      <h2>Most people <span class="red">guess.</span><br/>You'll <span class="red">know.</span></h2>
-      <div class="legend">Real members.<br/>Verbatim quotes from inside K1.</div>
+      <div class="head-left">
+        <span class="eyebrow">Stop running blind plays</span>
+        <h2>Most people <span class="red">guess.</span><br/>You'll <span class="red">know.</span></h2>
+      </div>
+      <div class="legend">Real members.<br/>Verbatim from inside K1.<br/>Not stock photos.</div>
     </div>
     <div class="cards">
       <div class="card">
@@ -1115,8 +1143,8 @@
 <section class="tool" id="what-it-does">
   <div class="container">
     <div class="head">
-      <span class="eyebrow">The Tool</span>
-      <h2>12 questions. <span style="color:var(--red)">1 number.</span><br/>Your next 3 moves.</h2>
+      <span class="eyebrow">No guessing · No gatekeeping</span>
+      <h2>3 documents in. <span style="color:var(--red)">1 number out.</span><br/>Your next 3 moves.</h2>
       <div class="meter">
         <div class="step"><span class="n">12</span> Q</div>
         <div class="sep">→</div>
@@ -1226,6 +1254,7 @@
 <section class="voice">
   <div class="container">
     <div class="wrap">
+      <span class="voice-eyebrow">From the founder</span>
       <div class="open-q">"</div>
       <blockquote>
         Lock in. Learn how to <span class="accent">leverage your Credit.</span> Get the bank to <span class="accent">Fund you.</span> Grab your <span class="accent">first investment property.</span> Let's Get Active.
@@ -1245,7 +1274,10 @@
 <section class="wins" id="testimonials">
   <div class="container">
     <div class="head">
-      <h2>Inside K1, the <span class="red">deals close.</span></h2>
+      <div class="head-left">
+        <span class="eyebrow">Receipts · Real closings</span>
+        <h2>Inside K1, the <span class="red">deals close.</span></h2>
+      </div>
       <div class="stat">
         <div class="big">341K</div>
         <div class="lbl">Top reel · @pradajones</div>
@@ -1447,11 +1479,12 @@
         <span class="word dot">·</span>
         <span class="word">Lock in.</span>
       </h2>
+      <p class="final-sub">You shouldn't have to depend on a broker to get funded. You should know how to fund yourself.</p>
       <a class="btn-primary" href="#">
-        Get My Score — $27
+        Yes — Get My Funding Score · $27
         <svg class="arrow" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
       </a>
-      <div class="micro">Let's Get Active · #LGA</div>
+      <div class="micro">3 audits · 12 months · Let's Get Active · #LGA</div>
     </div>
   </div>
 </section>
