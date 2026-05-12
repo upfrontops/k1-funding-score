@@ -1008,7 +1008,7 @@
         <a href="#pricing">$27</a>
         <a href="#faq">FAQ</a>
       </div>
-      <a class="cta-mini" href="#pricing">Get My Score →</a>
+      <a class="cta-mini" href="#" data-buy>Get My Score →</a>
     </div>
   </div>
 </nav>
@@ -1028,7 +1028,7 @@
           Plug in your credit. Plug in your bank. Get your number in 60 seconds. No broker calls. No $5K "audits."
         </p>
         <div class="ctas">
-          <a class="btn-primary" href="#pricing">
+          <a class="btn-primary" href="#" data-buy>
             Yes — Get My Funding Score · $27
             <svg class="arrow" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
           </a>
@@ -1375,7 +1375,7 @@
       </ul>
 
       <div class="cta-row">
-        <a class="btn-primary" href="#">
+        <a class="btn-primary" href="#" data-buy>
           Yes — Get My Funding Score · $27
           <svg class="arrow" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
         </a>
@@ -1480,7 +1480,7 @@
         <span class="word">Lock in.</span>
       </h2>
       <p class="final-sub">You shouldn't have to depend on a broker to get funded. You should know how to fund yourself.</p>
-      <a class="btn-primary" href="#">
+      <a class="btn-primary" href="#" data-buy>
         Yes — Get My Funding Score · $27
         <svg class="arrow" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
       </a>
@@ -1511,5 +1511,36 @@
   </div>
 </footer>
 
+<script>
+  // Wire all CTAs ([data-buy]) to create a Stripe Checkout session and redirect.
+  // No DOM mutation: uses CSS state only (opacity + pointer-events).
+  document.querySelectorAll('[data-buy]').forEach((el) => {
+    el.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      if (el.dataset.busy) return;
+      el.dataset.busy = '1';
+      el.setAttribute('aria-busy', 'true');
+      el.style.opacity = '0.6';
+      el.style.pointerEvents = 'none';
+      try {
+        const r = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: '{}',
+        });
+        const data = await r.json();
+        if (data.url) { window.location.assign(data.url); return; }
+        alert('Checkout error: ' + (data.detail || data.error || 'unknown'));
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      } finally {
+        el.removeAttribute('aria-busy');
+        el.style.opacity = '';
+        el.style.pointerEvents = '';
+        delete el.dataset.busy;
+      }
+    });
+  });
+</script>
 </body>
 </html>

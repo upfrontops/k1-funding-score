@@ -9,3 +9,6 @@ scrape/recon/chunks/
 scrape/recon/page.html
 .playwright-mcp/
 mockup/screenshots/*.png
+api/.env
+api/.venv/
+api/__pycache__/
