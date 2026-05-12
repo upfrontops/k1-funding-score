@@ -3,7 +3,9 @@ data/raw/
 node_modules/
 *.log
 .env
-.env.*
+.env.local
+.env.production
+.env.*.local
 .DS_Store
 scrape/recon/chunks/
 scrape/recon/page.html
