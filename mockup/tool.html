@@ -55,9 +55,12 @@
   }
   .preview-strip .row { display: flex; align-items: center; justify-content: space-between; height: 56px; }
   .strip-mark { display: flex; align-items: center; gap: 12px; }
-  .strip-mark .sigil {
-    width: 28px; height: 28px; background: var(--red); display: grid; place-items: center;
-    font-family: var(--font-display); font-size: 16px; color: #fff; border-radius: 2px;
+  .strip-mark .k1-logo {
+    width: 30px; height: 28px;
+    object-fit: contain; object-position: center;
+    border-radius: 2px;
+    background: #000;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08);
   }
   .strip-mark .label { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--white); }
   .strip-mark .sub { font-size: 10px; letter-spacing: 0.24em; color: var(--muted); margin-left: 6px; text-transform: uppercase; }
@@ -139,7 +142,7 @@
     border-bottom: 1px solid var(--border);
   }
   .app-header .k1 { display: flex; align-items: center; gap: 12px; }
-  .app-header .k1 .sig { width: 32px; height: 32px; background: var(--red); display: grid; place-items: center; font-family: var(--font-display); font-size: 18px; color: #fff; border-radius: 2px; }
+  .app-header .k1 .k1-logo { width: 34px; height: 32px; object-fit: contain; object-position: center; border-radius: 2px; background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,0.08); }
   .app-header .k1 .name { font-weight: 800; font-size: 14px; }
   .app-header .k1 .sub { font-size: 10px; color: var(--muted); letter-spacing: 0.24em; text-transform: uppercase; font-weight: 600; }
   .app-header .session {
@@ -494,6 +497,118 @@
   .flow .node .n { font-family: var(--font-display); color: var(--red); font-size: 18px; }
   .flow .node .h { font-weight: 800; font-size: 14px; margin-top: 6px; }
   .flow .node .sub { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  /* =========================== MOBILE =========================== */
+  @media (max-width: 800px) {
+    .container { padding: 0 16px; }
+    .preview-strip .row { height: 48px; }
+    .strip-mark .sub { display: none; }
+    .strip-meta { font-size: 9px; letter-spacing: 0.14em; }
+
+    .frame-section { padding: 40px 0 20px; }
+    .frame-section .heading h2 { font-size: 24px; }
+    .frame-section .heading .sub { font-size: 11px; padding: 0 16px; }
+
+    .app-frame { border-radius: 8px; }
+    .app-chrome { padding: 10px 12px; }
+    .app-chrome .url { font-size: 9px; padding: 4px 8px; margin: 0 8px; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app-chrome .right { display: none; }
+
+    .app-header { padding: 14px 18px; flex-wrap: wrap; gap: 8px; }
+    .app-header .k1 .name { font-size: 13px; }
+    .app-header .k1 .sub { font-size: 9px; letter-spacing: 0.18em; }
+    .app-header .session { font-size: 9px; letter-spacing: 0.12em; width: 100%; }
+    .app-header .session .me { word-break: break-all; }
+
+    /* Screen 1: quiz */
+    .quiz-split { grid-template-columns: 1fr; }
+    .quiz-side {
+      display: flex; gap: 10px; overflow-x: auto; padding: 14px 18px;
+      border-right: none; border-bottom: 1px solid var(--border);
+    }
+    .quiz-side .head { display: none; }
+    .quiz-side .item {
+      flex-shrink: 0; padding: 8px 12px; margin-bottom: 0;
+      border-radius: 999px; font-size: 11px; white-space: nowrap;
+    }
+    .quiz-side .item .num { width: 18px; height: 18px; font-size: 9px; }
+    .quiz-side .item .pts { display: none; }
+    .quiz-side .item.active { padding-left: 12px; border-left: none; border: 1px solid var(--red); }
+
+    .quiz-top { padding: 18px 22px 0; flex-wrap: wrap; gap: 12px; }
+    .quiz-top .sec-tag { font-size: 10px; }
+    .quiz-top .step { font-size: 22px; }
+    .quiz-top .step .of { font-size: 12px; }
+    .progress { margin: 14px 22px 0; }
+    .quiz-body { padding: 32px 22px 16px; }
+    .quiz-body .num-mega { font-size: 60px; margin-left: -8px; margin-top: -18px; }
+    .quiz-body h2.q { font-size: 22px; line-height: 1.18; }
+    .quiz-body .helper { font-size: 13px; margin-bottom: 22px; }
+    .opt { padding: 14px 16px; gap: 12px; }
+    .opt .label { font-size: 14px; }
+    .opt .meta { font-size: 10px; }
+    .quiz-foot { padding: 20px 22px 22px; flex-wrap: wrap; gap: 12px; }
+    .quiz-foot .helper-mini { display: none; }
+    .quiz-foot .nav { width: 100%; }
+    .btn-ghost, .btn-go { padding: 14px 18px; font-size: 11px; }
+    .btn-go { flex: 1; justify-content: center; }
+
+    /* Screen 2: results */
+    .results { padding: 22px 18px; }
+    .res-top { grid-template-columns: 1fr; gap: 24px; }
+    .gauge-card { padding: 22px 18px; }
+    .gauge-card .gauge { width: 200px; height: 200px; }
+    .gauge-card .gauge svg { width: 200px; height: 200px; }
+    .gauge-card .gauge-num .big { font-size: 76px; }
+    .res-headline h1 { font-size: 26px; line-height: 1.1; }
+    .res-headline p { font-size: 14px; }
+    .res-headline .meta { flex-wrap: wrap; gap: 14px 22px; }
+    .res-headline .meta .m .val { font-size: 18px; }
+    .res-headline .meta .m .lbl { font-size: 9px; letter-spacing: 0.18em; }
+
+    .breakdown-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .b-card { padding: 14px 12px; }
+    .b-card .v { font-size: 26px; }
+    .b-card .lbl { font-size: 9px; letter-spacing: 0.16em; }
+
+    .next-moves { padding: 22px 18px; }
+    .next-moves .head { flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .next-moves .head .title { font-size: 11px; }
+    .next-moves .head .sent { font-size: 9px; letter-spacing: 0.16em; }
+    .moves-list { grid-template-columns: 1fr; gap: 14px; }
+    .move .h { font-size: 14px; }
+    .move .body { font-size: 12.5px; }
+
+    .res-foot { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px 20px; }
+    .res-foot .left .icon { width: 32px; height: 32px; }
+    .res-foot .left .h { font-size: 13px; }
+    .res-foot .left .body { font-size: 11px; }
+    .btn-final { width: 100%; padding: 14px 18px; }
+
+    /* Screen 3: email */
+    .email-wrap { grid-template-columns: 1fr; padding: 22px 18px; gap: 24px; }
+    .email-meta { padding: 0; }
+    .email-meta h3 { font-size: 24px; }
+    .email-card { width: 100%; }
+    .email-card .e-subject { font-size: 14px; }
+    .email-card .e-body h1 { font-size: 20px; }
+    .email-card .e-body .row .num { font-size: 28px; }
+
+    /* Architecture flow */
+    .arch { padding: 60px 0 70px; }
+    .arch .head h2 { font-size: 22px; }
+    .flow { grid-template-columns: 1fr; gap: 10px; }
+    .flow .node { padding: 18px 16px; }
+    .flow .node::after { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    .frame-section .heading h2 { font-size: 20px; }
+    .res-headline h1 { font-size: 24px; }
+    .gauge-card .gauge-num .big { font-size: 64px; }
+    .gauge-card .gauge { width: 180px; height: 180px; }
+    .gauge-card .gauge svg { width: 180px; height: 180px; }
+  }
 </style>
 </head>
 <body>
@@ -503,7 +618,7 @@
   <div class="container">
     <div class="row">
       <div class="strip-mark">
-        <div class="sigil">K1</div>
+        <img class="k1-logo" src="k1-logo.jpeg" alt="K1" />
         <span class="label">The Funding Score</span>
         <span class="sub">Tool Mockup</span>
       </div>
@@ -530,10 +645,10 @@
 
       <div class="app-header">
         <div class="k1">
-          <div class="sig">K1</div>
+          <img class="k1-logo" src="k1-logo.jpeg" alt="K1" />
           <div>
             <div class="name">The Funding Score</div>
-            <div class="sub">K1 Investors Group</div>
+            <div class="sub">K1</div>
           </div>
         </div>
         <div class="session">Session <span class="me">marcus@gmail.com</span> · auto-saved 2s ago</div>
