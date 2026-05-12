@@ -720,6 +720,27 @@
     margin-top: 24px;
   }
   .price-card .below strong { color: var(--white); }
+  .price-card .upgrade-hint {
+    margin-top: 32px;
+    padding: 20px 24px;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.02);
+  }
+  .price-card .upgrade-hint .lbl {
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .price-card .upgrade-hint .copy {
+    font-size: 14px;
+    color: rgba(255,255,255,0.72);
+    line-height: 1.6;
+  }
+  .price-card .upgrade-hint .copy strong { color: var(--white); }
 
   /* =========================== FAQ =========================== */
   .faq { padding: 130px 0; }
@@ -1293,39 +1314,46 @@
 <section class="pricing" id="pricing">
   <div class="container">
     <div class="wrap">
-      <span class="eyebrow">The Investment</span>
-      <h2>Click. Fill it. Know your <span style="color:var(--red)">number.</span></h2>
-      <p class="sub">One-time. Instant access to the tool. Download your full report the second the analysis finishes. The exact first thing K1 mentees do — without the mentorship price.</p>
+      <span class="eyebrow">One Purchase · Three Audits</span>
+      <h2>1 purchase. 3 audits. <span style="color:var(--red)">12 months.</span></h2>
+      <p class="sub">Run it now. Run it again after credit repair. Run it before you apply for funding. The exact first thing K1 mentees do — without the mentorship price.</p>
     </div>
     <div class="price-card">
-      <div class="price-flag">Active Only</div>
+      <div class="price-flag">3 Audits · 12 Months</div>
       <div class="name">K1 · The Funding Score</div>
-      <div class="title">Your number,<br/><span class="red">your next 3 moves.</span></div>
+      <div class="title">Your number,<br/><span class="red">tracked across 12 months.</span></div>
 
       <div class="price-row">
         <span class="currency">$</span>
         <span class="amount">27</span>
         <div class="terms">
-          <span class="one-time"><strong>One-time</strong><br/>USD</span>
+          <span class="one-time"><strong>One-time</strong><br/>3 audits · 12 mo<br/>USD</span>
         </div>
       </div>
 
       <ul class="bullets">
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Live web tool · 12 questions</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Instant score + breakdown</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Your tier + 3 next moves</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>30-day plan emailed to you</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Bonus: Investor's Challenge VIP discount</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Credit report forensics (47 data points)</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Bank-statement line-by-line analysis</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Business entity audit (D&amp;B, Experian Biz, SBFE)</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Your funding band + max deal size</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>3 audits · re-run anytime in 12 months</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Personalized 30-day plan after every run</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Downloadable PDF report each run</li>
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>7-day refund · no questions asked</li>
       </ul>
 
       <div class="cta-row">
         <a class="btn-primary" href="#">
-          Get My Score — $27
+          Yes — Get My Funding Score · $27
           <svg class="arrow" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
         </a>
       </div>
       <div class="below"><strong>Instant tool access.</strong> Download your personalized report when the analysis finishes. <strong>7-day money-back guarantee.</strong></div>
+
+      <div class="upgrade-hint">
+        <div class="lbl">Need more than 3 audits?</div>
+        <div class="copy">Join the <strong>K1 community on Skool ($49/mo)</strong> for unlimited audits + the live calls, the deal-finding network, and the Done-For-You Credit Repair team intro. Skip the front-end if you're already ready to lock in.</div>
+      </div>
     </div>
   </div>
 </section>
@@ -1341,11 +1369,11 @@
 
       <div class="item open">
         <div class="q">
-          <span class="text">How is this different from the $49/mo K1?</span>
+          <span class="text">Why 3 audits — and what happens when I use them up?</span>
           <span class="toggle">−</span>
         </div>
         <div class="a">
-          The Skool community is the ongoing room — live calls, networking, NIGHT SKOOL. The Funding Score is the one-time diagnostic you run before (or after) joining — it tells you exactly where you sit, so when you show up inside K1 you're not starting from zero. Many members run the audit, fix the broken pieces, then bring real deals into the community.
+          Three is the natural cadence: audit once now (baseline), again after you fix 1–2 things (60 days), and one more right before you apply for funding. That's the same rhythm K1 mentees run. When you've used all 3 — or when you want unlimited reruns — you upgrade to the K1 community on Skool ($49/mo). That unlocks unlimited audits, the live NIGHT SKOOL calls, and a warm intro to the Done-For-You Credit Repair team.
         </div>
       </div>
 
@@ -1355,13 +1383,27 @@
           <span class="toggle">−</span>
         </div>
         <div class="a">
-          That's exactly who this is built for. The lower your score today, the more useful the audit — it pinpoints the 2-3 fastest moves to lift you into the next funding band. If your audit reveals serious damage, your tier output will route you toward K1's Done-For-You Credit Repair team. No score is "too low" to start.
+          That's exactly who this is built for. The lower your score today, the more useful the audit — it pinpoints the 2–3 fastest moves to lift you into the next funding band. If your audit reveals serious damage, your tier output will route you toward K1's Done-For-You Credit Repair team. No score is "too low" to start.
         </div>
       </div>
 
       <div class="item">
         <div class="q">
-          <span class="text">How long does it take to fill out?</span>
+          <span class="text">How is this different from the K1 community on Skool?</span>
+          <span class="toggle">+</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="q">
+          <span class="text">How long does the analysis take?</span>
+          <span class="toggle">+</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="q">
+          <span class="text">Is my credit report data secure?</span>
           <span class="toggle">+</span>
         </div>
       </div>
