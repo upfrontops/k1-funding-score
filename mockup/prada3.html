@@ -1018,15 +1018,36 @@
   }
   body::after { opacity: 0 !important; }
 
-  /* Phone gauge — replace red gradient inside SVG */
+  /* Phone — keep device chrome dark (real iPhone look), flip SCREEN to light to match page */
+  .phone .screen {
+    background: linear-gradient(180deg, #ffffff 0%, #F3F4F6 100%) !important;
+    border: 1px solid rgba(3, 7, 18, 0.06) !important;
+  }
+  .phone .screen::before {
+    background: radial-gradient(ellipse 60% 40% at 50% 30%, rgba(124, 58, 237, 0.10), transparent 60%) !important;
+  }
+  /* SVG gauge: replace red gradient stops + lighten the track and tick marks */
   .phone svg defs linearGradient stop:first-child,
   .phone svg linearGradient[id="arc"] stop:first-child { stop-color: #7C3AED !important; }
   .phone svg defs linearGradient stop:last-child,
   .phone svg linearGradient[id="arc"] stop:last-child { stop-color: #A78BFA !important; }
-  .phone .tier-pill { background: rgba(124, 58, 237, 0.12); border-color: #7C3AED; color: #7C3AED; }
-  .phone .tier-pill::before { background: #7C3AED; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25); }
+  .phone svg circle[stroke="#1c1c1c"] { stroke: rgba(3, 7, 18, 0.08) !important; }
+  .phone svg g[stroke="#2a2a2a"] { stroke: rgba(3, 7, 18, 0.20) !important; }
+  /* Phone screen text + UI elements re-tint to dark on light */
+  .phone .app-header { color: var(--muted); }
+  .phone .app-header .badge { background: #7C3AED; color: #fff; }
+  .phone .gauge-num .big { color: var(--white); }
+  .phone .gauge-num .denom { color: var(--muted); }
+  .phone .tier-pill { background: rgba(124, 58, 237, 0.10); border-color: #7C3AED; color: #7C3AED; }
+  .phone .tier-pill::before { background: #7C3AED; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.20); }
+  .phone .breakdown .row-item {
+    background: rgba(3, 7, 18, 0.025);
+    border: 1px solid rgba(3, 7, 18, 0.06);
+  }
+  .phone .row-item .lbl { color: var(--muted); }
+  .phone .row-item .val { color: var(--white); }
   .phone .row-item.weak .val { color: #7C3AED; }
-  .phone .app-header .badge { background: #7C3AED; }
+  .phone .scroll-hint { color: var(--muted-2); }
 
   nav { background: rgba(3, 7, 18, 0.0) !important; backdrop-filter: blur(14px); }
   nav { background-color: rgba(255,255,255,0.85) !important; border-bottom-color: var(--border); }
