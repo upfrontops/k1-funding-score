@@ -14,3 +14,6 @@ mockup/screenshots/*.png
 api/.env
 api/.venv/
 api/__pycache__/
+
+data/processed/
+mockup/testimonials/
